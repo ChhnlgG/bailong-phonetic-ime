@@ -1,0 +1,20 @@
+librime 1.13.1
+kat | kæt | cat  kat  catt  katt  cats ~s katz ~s cat's ~s  -> cat   OK
+sxi | siː | see  sea  si  sci  sie  tse  cie   -> sea   OK
+xsip | ʃɪp | ship  shipp  ships ~s shipped ~t ship's ~s shipps ~s shipp's ~s  -> ship   OK
+xsxip | ʃiːp | sheep  sheep's ~s sheeps ~s scheper ~ər sheepish ~ɪʃ schepers ~ərz sheepskin ~skɪn  -> sheep   OK
+rxyt | raɪt | right  write  wright  rite  reit  rights ~s writes ~s  -> write   OK
+hqlxo | həloʊ | hello   -> hello   OK
+txu | tuː | to  two  too  tu  tue  tew  thuy   -> to   OK
+wxrrld | wɜːrld | world  whirled  world's ~z worlds ~z worlder ~ər worldly ~liː worldcom ~kɑːm  -> world   OK
+kqmpyxutqr | kəmpjuːtər | computer  computers ~z computer's ~z computerize ~aɪz computerized ~aɪzd computerlike ~laɪk computerland ~lænd  -> computer   OK
+xin | iːn | ina ~ə eanes ~z enough ~ʌf enoch ~ək enid ~ɪd enos ~əs ynez ~ez  -> ina   OK
+kat~t | kæt | cat  kat  catt  katt  cats ~s katz ~s cat's ~s  -> cat   OK
+xy | aɪ | I  eye  ai  aye  ay  I'm ~m I'll ~l  -> I   OK
+xder | ðer | their  there  they're  there's ~z theirs ~z there'd ~d there've ~v  -> their   OK
+ixnglixs | ɪŋɡlɪʃ | English  englishman ~mən englishwoman ~wʊmən  -> English   OK
+sixn | sɪŋ | sing  singh  sink ~k sings ~z sync ~k singh's ~z cinque ~k  -> sing   OK
+cxip | tʃiːp | cheap  cheaper ~ər cheapen ~ən cheapo ~oʊ cheapest ~əst cheaply ~liː cheapness ~nəs  -> cheap   OK
+jxob | dʒoʊb | job  jobe  job's ~z jobes ~z jobin ~ɪn jobete ~iːt  -> job   OK
+xat | eɪt | eight  ate  aydt  eights ~s ates ~s eight's ~s aytes ~s  -> eight   OK
+failures: 0

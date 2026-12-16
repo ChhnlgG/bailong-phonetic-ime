@@ -1,0 +1,3 @@
+rows = 133893
+PASS: 18 sequences, 40 keys, composition/selection/case/deletion/invalid input.
+PASS: all 133893 pronunciation/spelling rows and 114993 complete codes match the desktop source.

@@ -1,0 +1,12 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Signer #1 certificate SHA-256 digest: e87fdba7065cd256bf00e7b12f11a570805914f1b4ce338494a0f2b9a7502424
+package: name='org.bailong.phonime' versionCode='101' versionName='0.1.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'24'
+targetSdkVersion:'35'
+provides-component:'ime'
+80f2257a095fce24f5aa5ecf64e9bc2fdaea9d145c15277f0f64c8077065f40f  Bailong-IPA-Android-0.1.0.apk
