@@ -1,0 +1,70 @@
+白珑音拼 0.1.0 ｜ Windows 版 · Rime / 小狼毫输入方案
+
+它做什么
+在任意支持中文输入法的普通文字框中，用字母键拼出音标，选中候选后交给应用的是英文单词。
+例如按 s、x、i → 预编辑区出现 siː → 1 选 see、2 选 sea。不是语音识别，也不把电脑硬件上的英文字母印刷改掉。
+本包是 Rime 方案，不是独立 exe。它只包含两个配置/词典文件、键位卡、离线说明和许可，不需要运行脚本。
+
+如何启用
+1. 装好官方小狼毫（已有可跳过）：
+   https://rime.im/download/
+   https://github.com/rime/weasel/releases
+2. 从开始菜单或托盘小狼毫图标打开「用户文件夹」。默认位置是 %APPDATA%\Rime；
+   若安装时选过别的位置，以小狼毫实际打开的目录为准。
+3. 备份你的原用户配置，将本包 rime 目录内这两个文件直接复制到用户文件夹的根目录：
+   bailong_ipa.schema.yaml
+   bailong_ipa.dict.yaml
+   不要把外层 rime 文件夹一起套进去；若有同名旧版本先备份。
+4. 打开小狼毫的「输入法设定」，保留原有勾选，勾选「白珑音拼」并确认。右键托盘 → 重新部署。
+5. 用 Win + 空格切到小狼毫，打开记事本，把输入状态由 ABC 切回音拼；F4 或 Ctrl + 反引号（Esc 下方的键）
+   打开方案列表，选择「白珑音拼」。若热键被占用，以你的 Rime 设置为准。
+
+没有看到方案？
+先确认能在用户目录中看到上述两个 .yaml 文件，且文件名最后不是 .txt。
+先重新部署后再打开「输入法设定」。仍看不到时，关闭设置面板、备份 default.custom.yaml：
+• 已有 patch: 下的 schema_list: 时，只在这个列表最后添加一行，缩进照原有条目：
+    - schema: bailong_ipa
+• 若没有任何 default.custom.yaml，可新建一个 UTF-8 文件，仅写入以下三行（不要用 Tab 字符）：
+patch:
+  "schema_list/+":
+    - schema: bailong_ipa
+• 若已有其他自定义配置但没有 schema_list，请在原有 patch: 下合并上例的后两行。不要再增加重复的 patch:，
+  更不要覆盖已有的整个文件。改完重新部署。存在管理器或复杂配置时，优先从原配置工具勾选。
+官方用户指南：https://github.com/rime/home/wiki/UserGuide
+数据目录说明：https://github.com/rime/home/wiki/UserData
+自定义方案说明：https://github.com/rime/home/wiki/CustomizationGuide
+
+怎样拼读
+1. 全部使用小写键码，不输斜杠、分隔符或重音；x 是扩展前缀，先后按两个键，不是同时按。
+2. 空格选首项，再按一次空格插入分词空格；数字 1–7 选词，- 和 = 翻页，Esc 清空拼读。
+3. Backspace 每次退一个物理按键，因此删除由 x 开头的一个音标可能需要按两次。
+4. 遇到英文原拼、专名大小写或词典未收录的拼写，暂时切到 ABC 直输。
+
+基本键，按键盘三行排列：
+ q ə    w w    e e    r r    t t    y j    u ʌ    i ɪ    o ɑː   p p
+  a æ    s s    d d    f f    g ɡ    h h    j dʒ   k k    l l
+   z z    x 扩展  c tʃ   v v    b b    n n    m m
+扩展键：
+ xi iː   xc ɔː   xh ʊ    xu uː   xr ɜː   xa eɪ   xy aɪ   xj ɔɪ   xw aʊ   xo oʊ
+ xt θ    xd ð    xs ʃ    xz ʒ    xn ŋ
+教材里的 /ɹ/ 用 r；/ɛ/ 用 e；/ɝ/ 用 xr 加 r；/ɚ/ 用 q 加 r。采用美式读音，含卷舌 r。
+x 在等待第二个键时可能显示为圆点。浅色/带波浪号的补全提示依小狼毫主题而定。
+
+用这 8 组练手
+ kat        kæt         cat
+ sxi        siː         see / sea
+ xsip       ʃɪp         ship
+ xsxip      ʃiːp        sheep
+ rxyt       raɪt        right / write
+ txu        tuː         to / two / too
+ hqlxo      həloʊ       hello
+ kqmpyxutqr kəmpjuːtər  computer
+
+卸载
+在「输入法设定」取消勾选白珑音拼，或仅移除上面新增的条目，再将两个 bailong_ipa 开头的源码文件移出用户文件夹，
+重新部署。不要删除整个 Rime 文件夹。
+
+边界和数据
+本版本按单词查找，尚无句子联想、英式读音模式或个人学习。方案关闭用户词典；系统设置和第三方输入法本身由你管理。
+词库含人名和地名，不能保证每个首选或大小写都符合语境。请查阅 NOTICE.txt、LICENSE-DATA.txt 中的许可和署名。
+已在 Linux 的 librime 1.13.1 测试方案加载和输入上屏；没有在 Windows 真机验证前端菜单及特定应用兼容性。
