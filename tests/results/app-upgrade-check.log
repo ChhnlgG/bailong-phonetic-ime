@@ -1,0 +1,10 @@
+Signer #1 certificate SHA-256 digest: e87fdba7065cd256bf00e7b12f11a570805914f1b4ce338494a0f2b9a7502424
+package: name='org.bailong.phonime' versionCode='202' versionName='0.2.2' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'24'
+package: org.bailong.phonime
+f69f296cfd8df2c3e3b19917e9af93262df39a1a0c9fb528267df92a9a3f39a2  Bailong-IPA-Android-0.2.2.apk
+Signer #1 certificate SHA-256 digest: e87fdba7065cd256bf00e7b12f11a570805914f1b4ce338494a0f2b9a7502424
+package: name='org.bailong.phonime' versionCode='203' versionName='0.2.3' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'24'
+package: org.bailong.phonime
+6c5559b9bf1245c56521174e86b2df4824434d7b1d5570c7b183d9112f1e0d54  Bailong-IPA-Android-0.2.3.apk

@@ -1,0 +1,21 @@
+exact/context:  [sxi] => see
+exact/context: I can  [sxi] => see
+exact/context: we sailed across the  [sxi] => sea
+exact/context: please  [rxyt] => write
+exact/context: turn  [rxyt] => right
+exact/context: I think  [xder] => they're
+exact/context: they lost  [xder] => their
+exact/context: over  [xder] => there
+exact/context: at least  [txu] => two
+exact/context: way  [txu] => too
+exact/context: I want  [txu] => to
+exact/context: near the  [xsip] => ship
+exact/context: near the  [xsxip] => sheep
+exact/context: half past  [xat] => eight
+exact/context: she just  [xat] => ate
+exact/context:  [xy;kan;sxi] => I can see
+exact/context:  [qkrxcs;xdq;sxi] => across the sea
+PASS: ranking, explicit fuzzy selection, context toggle, phrase candidates, prefix/quasi/no match.
+rows = 133893
+PASS: 18 sequences, 40 keys, composition/selection/case/deletion/invalid input.
+PASS: all 133893 pronunciation/spelling rows and 114993 complete codes match the desktop source.
