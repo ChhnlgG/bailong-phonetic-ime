@@ -33,10 +33,22 @@ public final class MainActivity extends Activity {
         catch(ActivityNotFoundException ex){Toast.makeText(this,"请在系统设置搜索「管理键盘」，开启白珑音拼",Toast.LENGTH_LONG).show();}
     }
     private void showText(){example.setText(buffer.toString());}
+    private TextView inside(LinearLayout card,String title,int size,int color,boolean bold,int top){
+        TextView t=text(this,title,color,size,bold);t.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(FILL,WRAP);p.topMargin=d(top);
+        card.addView(t,p);return t;
+    }
+    private LinearLayout panel(int tint,int corner,int padx,int pady){
+        LinearLayout card=new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(d(padx),d(pady),d(padx),d(pady));
+        card.setBackground(shape(this,tint,corner,LINE));
+        return card;
+    }
     private void about(){
         StringBuilder b=new StringBuilder();
         try{
-            for(String path:new String[]{"NOTICE.txt","LICENSE-DATA.txt"}){
+            for(String path:new String[]{"NOTICE.txt","LICENSE-DATA.txt","CONTEXT-NOTICE.md"}){
                 try(BufferedReader r=new BufferedReader(new InputStreamReader(getAssets().open(path),StandardCharsets.UTF_8))){
                     for(String line;(line=r.readLine())!=null;)b.append(line).append('\n');
                 }
@@ -45,46 +57,73 @@ public final class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("离线词典与许可").setMessage(b).setPositiveButton("关闭",null).show();
     }
     @Override protected void onCreate(Bundle state){
-        super.onCreate(state);ScrollView page=new ScrollView(this);page.setBackgroundColor(BG);page.setFillViewport(true);
+        super.onCreate(state);ScrollView page=new ScrollView(this);page.setBackgroundColor(BG);page.setFillViewport(true);page.setVerticalScrollBarEnabled(false);
+        if(Build.VERSION.SDK_INT>=23)getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR| (Build.VERSION.SDK_INT>=26?View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0));
         if(Build.VERSION.SDK_INT>=35)page.setOnApplyWindowInsetsListener((v,b)->{
             v.setPadding(b.getSystemWindowInsetLeft(),b.getSystemWindowInsetTop(),b.getSystemWindowInsetRight(),b.getSystemWindowInsetBottom());return b;});
-        column=new LinearLayout(this);column.setOrientation(LinearLayout.VERTICAL);column.setPadding(d(10),d(17),d(10),d(26));
+        column=new LinearLayout(this);column.setOrientation(LinearLayout.VERTICAL);column.setPadding(d(12),d(13),d(12),d(25));
         page.addView(column,new ScrollView.LayoutParams(FILL,WRAP));
-        headline("白珑音拼",25,INK,true,0);
-        status=headline("英语 · 美式读音 · 本地词典",13,MINT,false,5);
-        LinearLayout controls=new LinearLayout(this);controls.setOrientation(LinearLayout.HORIZONTAL);add(controls,46,14);
-        TextView start=button(this,"1   启用键盘",BG,VIOLET,15,this::enable);
-        TextView swap=button(this,"2   切换输入法",INK,VKEY,15,this::choose);
+        LinearLayout identity=panel(PANEL,24,15,13);identity.setBackground(hero(this));
+        LinearLayout spread=new LinearLayout(this);spread.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout print=new LinearLayout(this);print.setOrientation(LinearLayout.VERTICAL);
+        spread.addView(print,new LinearLayout.LayoutParams(0,WRAP,1));
+        TextView id=inside(print,"BAILONG   /   0.2.3",11,VIOLET,true,1);
+        id.setLetterSpacing(.085f);
+        TextView name=inside(print,"白珑音拼",32,INK,true,5);if(Build.VERSION.SDK_INT>=28)name.setAccessibilityHeading(true);
+        inside(print,"按读音，打英文。",15,DIM,false,6);
+        ImageView figure=new ImageView(this);
+        figure.setScaleType(ImageView.ScaleType.FIT_CENTER);figure.setBackground(shape(this,0x00ffffff,16));figure.setClipToOutline(true);figure.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        int res=stickerId(this);if(res!=0)figure.setImageResource(res);
+        spread.addView(figure,new LinearLayout.LayoutParams(d(94),d(89)));
+        identity.addView(spread,new LinearLayout.LayoutParams(FILL,WRAP));
+        add(identity,WRAP,0);
+
+        LinearLayout controls=new LinearLayout(this);controls.setOrientation(LinearLayout.HORIZONTAL);add(controls,46,11);
+        TextView start=button(this,"启用键盘",0xffffffff,0xff6d58a1,15,this::enable);
+        start.setContentDescription("打开 Android 设置，启用白珑音拼键盘");
+        TextView swap=button(this,"切换输入法",INK,CTRL,15,this::choose);
+        swap.setContentDescription("打开系统输入法选择器");
         controls.addView(start,new LinearLayout.LayoutParams(0,FILL,1));
         LinearLayout.LayoutParams b=new LinearLayout.LayoutParams(0,FILL,1);b.leftMargin=d(8);controls.addView(swap,b);
-        headline("先在这里试打，不用授权",17,INK,true,17);
-        headline("点 s → iː → sea，或用 k → æ → t 拼出 cat。",13,DIM,false,5);
-        example=text(this,"",INK,20,false);example.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
-        example.setHint("选中的英文会出现在这里");example.setHintTextColor(0xffaaa5be);
-        example.setBackground(shape(this,LOW,12));example.setPadding(d(14),d(8),d(9),d(8));
-        example.setSingleLine(true);example.setEllipsize(android.text.TextUtils.TruncateAt.START);example.setTextIsSelectable(true);
-        add(example,55,10);
+        status=headline("可离线试打",12,DIM,false,7);
+
+        LinearLayout trialLabel=new LinearLayout(this);trialLabel.setGravity(Gravity.CENTER_VERTICAL);
+        TextView t=text(this,"直接试打",INK,19,true);t.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);if(Build.VERSION.SDK_INT>=28)t.setAccessibilityHeading(true);
+        trialLabel.addView(t,new LinearLayout.LayoutParams(0,d(29),1));
+        TextView hint=text(this,"无需先启用键盘",MINT,11,true);
+        hint.setBackground(shape(this,GREEN_TILE,8));
+        trialLabel.addView(hint,new LinearLayout.LayoutParams(d(103),d(25)));
+        add(trialLabel,WRAP,13);
+
+        LinearLayout result=panel(LOW,13,12,8);
+        TextView resLabel=inside(result,"已选英文",11,VIOLET,true,0);
+        resLabel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        example=inside(result,"",21,INK,true,4);
+        example.setHint("选词后显示英文");
+        example.setTag("practice-result");
+        example.setHintTextColor(DIM);
+        example.setSingleLine(true);example.setEllipsize(android.text.TextUtils.TruncateAt.START);
+        example.setTextIsSelectable(true);
+        example.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        add(result,WRAP,5);
         board=new Board(this,new Composer.Sink(){
             public void put(String s){buffer.append(s);showText();}
             public void backward(){
                 if(buffer.length()>0){buffer.deleteCharAt(buffer.length()-1);showText();}
             }
             public void enter(){buffer.append(' ');showText();}
-        },this::choose,true);
-        add(board,WRAP,8);
-        add(button(this,"重新试打",VIOLET,LOW,14,()->{buffer.setLength(0);showText();board.reset(false,false,"完成");}),42,8);
-        headline("怎么拼",18,INK,true,18);
-        headline("浅紫键是元音。按读音从左到右拼，不用输重音。/ɜːr/ 用 ɜː 和 r 两键，/ər/ 用 ə 和 r。",14,DIM,false,8);
-        headline("点候选只上屏单词；「首选＋空格」会一起补空格。向左滑动词条看更多；「补全」后面是可能还没拼完的词。",14,DIM,false,8);
-        headline("⇧ 切换首字母或全大写。⌫ 每次退一个音标，长按清空拼读。「换」可随时切回常用键盘。",14,DIM,false,8);
-        headline("隐私与范围",18,INK,true,18);
-        headline("不需要联网，不读取剪贴板，不保存输入历史。系统标明的密码框请切回常用键盘。此版本按词选取，含专有名词；英式读法和未收录词可能没有匹配。",14,DIM,false,8);
-        add(button(this,"词典来源与开源许可    ·    0.1.0",DIM,PANEL,13,this::about),44,14);
+        },this::choose,true,cb->cb.accept(ContextModel.previous(buffer)));
+        add(board,WRAP,7);
+        add(button(this,"重新试打",VIOLET,CTRL,14,()->{buffer.setLength(0);showText();board.reset(false,false,"完成");}),44,8);
+
+        TextView privacy=headline("隐私",19,INK,true,17);if(Build.VERSION.SDK_INT>=28)privacy.setAccessibilityHeading(true);
+        headline("不联网、不读剪贴板、不存输入历史。语境可关；系统标明的密码框请切回常用输入法。",14,DIM,false,5);
+        add(button(this,"词典来源与开源许可",DIM,PANEL,13,this::about),44,11);
         setContentView(page);
     }
     @Override protected void onResume(){
         super.onResume();boolean enabled=false;
         for(InputMethodInfo info:imm().getEnabledInputMethodList())if(info.getPackageName().equals(getPackageName()))enabled=true;
-        status.setText(enabled?"已启用  ·  美式音标  ·  本地词典":"未启用  ·  美式音标  ·  可离线试打");
+        status.setText(enabled?"系统键盘已启用 · 可在别处切换使用":"系统键盘未启用 · 不影响在这里试打");
     }
 }

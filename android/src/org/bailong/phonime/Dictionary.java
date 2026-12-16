@@ -16,8 +16,8 @@ final class Dictionary {
         if(cached!=null){callback.ready(cached);return;}
         final Context app=context.getApplicationContext();
         WORKER.execute(()->{
-            try{if(cached==null)cached=new Lexicon(app.getAssets().open("lexicon.bin"));}
-            catch(IOException ignored){/* report by returning null */}
+            try{if(cached==null)cached=Lexicon.load(app.getAssets().open("lexicon.bin"),app.getAssets().open("contexts.tsv"),app.getAssets().open("fuzzy-pairs.txt"));}
+            catch(IOException | RuntimeException ignored){/* report by returning null */}
             MAIN.post(()->callback.ready(cached));
         });
     }
