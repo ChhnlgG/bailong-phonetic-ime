@@ -1,86 +1,106 @@
 #!/usr/bin/env python3
-"""Generate the printable keyboard map using the same key data as the two engines."""
+"""Printable Chinese introduction and key card, from the canonical keyboard map."""
 import io,json,fitz
 from pathlib import Path
 from reportlab.pdfgen import canvas
-from reportlab.pdfbase import pdfmetrics as fm
+from reportlab.pdfbase import pdfmetrics as f
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
-from reportlab.lib.utils import ImageReader
 ROOT=Path(__file__).resolve().parents[1]
-rows=json.loads((ROOT/'desktop/keys.json').read_text())
-m={code:sym for row in rows for _,sym,code in row}
-W,H=800,820
-for name,src in [('CN',io.BytesIO(fitz.Font(fontname='cjk').buffer)),('EN','/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'),('B','/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'),('M','/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf')]:
-    fm.registerFont(TTFont(name,src))
-dest=ROOT/'desktop/Bailong-IPA-Guide.pdf'
-pdf=canvas.Canvas(str(dest),pagesize=(W,H),pageCompression=1);pdf.setTitle('白珑音拼 · 键位与安装');pdf.setAuthor('白珑')
-navy='#1F1D36';purple='#5C4095';mint='#97EAD4';ink='#231F39';muted='#625E79';aqua='#116758';vkey='#EAE2FF';key='#F0EFF7';white='#FFFFFF'
-def box(x,y,w,h,fill,r=10):
-    pdf.setFillColor(HexColor(fill));pdf.roundRect(x,H-y-h,w,h,r,fill=1,stroke=0)
-def text(x,y,s,size=13,color=ink,font='CN',align='left'):
-    pdf.setFillColor(HexColor(color));pdf.setFont(font,size)
-    width=fm.stringWidth(s,font,size)
-    if align=='center':x-=width/2
-    elif align=='right':x-=width
-    if x<8 or x+width>W-8:print('CHECK WIDTH:',x,width,s)
-    pdf.drawString(x,H-y,s)
-def top(num,name,lead):
-    box(0,0,W,117,navy,0)
-    text(34,29,'BAILONG   /   IPA   ·   0.1.0',11,mint,'M')
-    text(766,29,'0'+str(num)+'   /   02',11,mint,'M','right')
-    text(34,70,name,28,white)
-    text(34,99,lead,14,'#E1DDF3')
-def end(s):
-    box(34,778,732,1,'#D9D5E7',0);text(35,802,s,11,muted);pdf.showPage()
-top(1,'白珑音拼  /  音标键位卡','手机直接点大字音标；电脑按下方小写键码。含 x 的键码是先按 x、再按下一个键，不用同时按。')
-text(35,145,'01   键盘布局',16,purple)
-text(765,145,'前两排是元音，后三排是辅音。',12,muted,'CN','right')
+rows=json.loads((ROOT/'desktop/keys.json').read_text(encoding='utf-8'))
+BR='/usr/share/fonts/truetype/dejavu/'
+for name,src in [('zh',io.BytesIO(fitz.Font(fontname='cjk').buffer)),('ipa',BR+'DejaVuSans.ttf'),('lat',BR+'DejaVuSans-Bold.ttf'),('code',BR+'DejaVuSansMono.ttf')]:
+ f.registerFont(TTFont(name,src))
+W,H=730,920
+p=canvas.Canvas(str(ROOT/'desktop/Bailong-IPA-Guide.pdf'),pagesize=(W,H),pageCompression=1)
+p.setTitle('白珑音拼 0.2.1 · 快速上手和键位卡')
+p.setAuthor('白珑音拼')
+bg='#f8f7fc'; ink='#1d1533'; sub='#5b516d'; violet='#5d4397'; dark='#211730'; mint='#98f2d6'; green='#166353'; white='#ffffff'; lav='#e7ddfd'
+def rect(x,y,w,h,fill,r=0):
+ p.setFillColor(HexColor(fill))
+ p.roundRect(x,H-y-h,w,h,r,stroke=0,fill=1)
+def text(s,x,y,sz=16,col=ink,font='zh',align='l'):
+ w=f.stringWidth(s,font,sz);p.setFillColor(HexColor(col));p.setFont(font,sz)
+ if align=='r':x-=w
+ if align=='c':x-=w/2
+ assert x>=0 and x+w<=W, (s,x,w)
+ p.drawString(x,H-y,s)
+def inline(segments,x,y):
+ for msg,sz,col,font in segments:
+  text(msg,x,y,sz,col,font)
+  x+=f.stringWidth(msg,font,sz)
+def header(n,title,des):
+ rect(0,0,W,H,bg)
+ rect(0,0,W,170,dark)
+ for k,h in enumerate([11,18,27,18,11]):rect(40+10*k,46-h/2,5,h,mint if k<3 else '#d7b5fd',2)
+ text('BAILONG IPA  /  0.2.1',106,51,12,mint,'code')
+ text(f'0{n} / 03',686,51,12,mint,'code','r')
+ text(title,40,112,38,white)
+ text(des,43,148,16,'#e7dcfb')
+def footer(s):
+ rect(40,864,650,1,'#d7cbe7');text(s,42,892,13,sub)
+ p.showPage()
+def section(n,title,y):
+ rect(42,y-22,38,29,violet,8);text(n,61,y-3,13,white,'lat','c')
+ text(title,95,y,24,ink)
+def lines(a,x,y,size=16,inc=27,c=sub):
+ for j,s in enumerate(a):text(s,x,y+inc*j,size,c)
+def feature(y,label,headline,example1,example2,body):
+ rect(41,y,648,169,white,16)
+ text(label,61,y+34,13,green,'code')
+ text(headline,62,y+68,24)
+ rect(62,y+82,605,42,'#e9f5f0',9)
+ text(example1,77,y+110,17,green,'ipa')
+ if example2:text(example2,649,y+110,16,violet,'code','r')
+ text(body,63,y+151,15,sub)
+header(1,'按音标打英文','不是语音转文字。按读音拼，再选英文候选。')
+feature(198,'01 / EXACT','读音 → 英文','/θruː/  →  through / threw / thru','xtrxu','同音词可以有不同拼写，选你需要的那一个。')
+feature(381,'02 / NEAR SOUND','模糊一个音，也能找词','/ket/  →  cat  (near)','ket','精确候选优先；带「近音」的词需点击或用数字选，不会被空格自动接受。')
+feature(564,'03 / CONTEXT','同一个读音，前文不一样','I can → see     |     across the → sea','sxi','开「语境／前词」后用最近两词调整首选，并不会替你编整句话。')
+rect(42,757,646,80,lav,14)
+text('连拼短语',59,790,19,violet)
+text('词与词之间点「词界」，电脑按分号。最多连四词，再一起上屏。',59,818,16)
+footer('白珑音拼 0.2.1   /   Android 与 Windows 共用美式英语离线词典')
+header(2,'40 个音标键','手机点大字音标；电脑按小字键码。x 是扩展前缀，先后按，不需同时按。')
+text('前 2 排为元音，后 3 排为辅音。',42,209,16,sub)
 for i,row in enumerate(rows):
-    for j,(arp,sym,code) in enumerate(row):
-        x=34+j*92;y=160+i*65;box(x,y,86,59,vkey if i<2 else key,9)
-        text(x+43,y+27,sym,22,purple if i<2 else ink,'EN','center')
-        text(x+43,y+48,code,13.5,aqua,'M','center')
-text(35,511,'02   先拼这几组',16,purple)
-for i,(sound,code,word) in enumerate([('k æ t','kat','cat'),('s iː','sxi','see / sea'),('ʃ ɪ p','xsip','ship'),('ʃ iː p','xsxip','sheep'),('r aɪ t','rxyt','right / write'),('h ə l oʊ','hqlxo','hello'),('t uː','txu','to / two / too'),('w ɜː r l d','wxrrld','world')]):
-    x=34+(i%2)*372;y=525+(i//2)*39;box(x,y,360,33,'#F4F7F7',6)
-    text(x+13,y+22,sound,14.5,ink,'EN');text(x+130,y+22,code,13,aqua,'M');text(x+219,y+22,word,13,ink,'B')
-text(35,708,'03   拼读约定',16,purple)
-text(35,735,'美式读音，不填重音。卷舌元音要拆开：先输元音，再输 r。教材中的短 e、长 i、长 u 对应下列键。',12,ink)
-text(35,761,'/ɚ/ → ə + r       /ɝ/ → ɜː + r       /ɛ/ → e       /i/ → iː       /u/ → uː       /ɹ/ → r',14,muted,'EN')
-end('紫色是元音，绿色是键码。键盘不会把音标交给目标应用，选词后才提交英语拼写。')
-top(2,'启用输入法  /  手机和电脑','第一次建议先在普通记事本里试打。测试版不必替换你原来的键盘，随时可以切回。')
-def section(y,num,title):
-    box(34,y-17,30,22,purple,5);text(49,y-1,num,12,white,'B','center');text(74,y,title,17,purple)
-def instruction(y,n,body):
-    text(38,y,n,12,aqua,'M');text(68,y,body,13.2)
-section(156,'A','Android 7.0 以上  /  独立键盘')
-instruction(188,'01','安装 APK 后打开「白珑音拼」，不启用系统键盘也可以先在练习框选词。')
-instruction(213,'02','点「启用键盘」进入系统设置，找到并打开「白珑音拼」。阅读系统提示，确认后返回。')
-instruction(238,'03','点「切换输入法」选择白珑音拼。在任意普通文本框点 k、æ、t，再点 cat。')
-instruction(263,'04','点候选只提交单词；「首选＋空格」同时补空格。左右滑动候选，看到「补全」还可以继续拼。')
-instruction(288,'05','点「换」返回原键盘。系统标明的密码栏只提供切换；数字栏先显示数字键。')
-box(34,307,732,48,'#EAF7F4',8)
-text(48,327,'本机处理，不申请联网权限。键盘可以接触你输入的内容，只在核对来源和权限后启用。',12,aqua)
-text(48,345,'如需移除，在系统键盘设置中禁用，再卸载应用。安装时无需关闭系统安全防护。',12,aqua)
-section(396,'B','Windows  /  小狼毫 Rime 输入方案')
-instruction(426,'01','在 rime.im 下载并安装小狼毫。解压电脑包，进入 rime 文件夹。')
-instruction(451,'02','右键托盘小狼毫图标，打开「用户文件夹」；通常是 %APPDATA%\\Rime。')
-instruction(476,'03','把 rime 内的两个 YAML 文件复制进去。不要覆盖你原有的 default.custom.yaml。')
-instruction(501,'04','在「输入法设定」中保留旧方案并勾选「白珑音拼」，点击「重新部署」。')
-instruction(526,'05','用 Win + 空格切到小狼毫，在文本框按 F4 或 Ctrl + 反引号选择「白珑音拼」。')
-instruction(551,'06','如果只出现原字母，切到音拼状态。输入 sxi 后按 2 选 sea；空格选首项，再按空格分词。')
-box(34,574,732,64,key,8)
-text(48,599,'电脑端保留物理键帽，用小写字母作键码。预编辑区会显示音标。按 Esc 清空，减号和等号翻页。',12.5,ink)
-text(48,622,'若设置面板里没有新方案，请看压缩包中的 01-安装说明.txt，按说明把方案加入现有列表。',12.5,ink)
-section(680,'C','适用范围和检查')
-text(35,709,'美式词典，按单词选取，不做长句预测。包含专有名词，注意候选大小写和同音词顺序。',13,ink)
-text(35,733,'安卓已做模拟框架测试；电脑已在 librime 引擎验证。尚未在你的手机或 Windows 桌面实装。',13,ink)
-text(35,757,'程序和词典来源可在源码包、Android 应用的许可页或电脑包 NOTICE.txt 中查看。',13,ink)
-pdf.linkURL('https://rime.im/download/',(62,H-432,361,H-409),relative=0)
-end('白珑音拼  ·  0.1.0  /  个人测试版     ·     单词输入    /    美式发音    /    离线反查')
-pdf.save()
-print(dest, dest.stat().st_size)
-doc=fitz.open(dest)
-for i,p in enumerate(doc):
-    p.get_pixmap(matrix=fitz.Matrix(1,1)).save(str(ROOT.parent/'build'/('guide-'+str(i)+'.png')))
+ for j,(_,sym,code) in enumerate(row):
+  x=42+81*j;y=231+68*i
+  rect(x,y,73,59,lav if i<2 else white,10)
+  text(sym,x+36.5,y+28,24,violet if i<2 else ink,'ipa','c')
+  text(code,x+36.5,y+48,13,green,'code','c')
+section('01','四组熟悉的音',603)
+for i,(sounds,keys,word) in enumerate([('k æ t','kat','cat'),('s iː','sxi','see / sea'),('ʃ ɪ p','xsip','ship'),('ʃ iː p','xsxip','sheep'),('r aɪ t','rxyt','right / write'),('θ r uː','xtrxu','through')]):
+ x=42+327*(i%2);y=624+41*(i//2)
+ rect(x,y,318,34,white,7)
+ text(sounds,x+10,y+22,14,ink,'ipa')
+ text(keys,x+92,y+22,14,green,'code')
+ text(word,x+174,y+22,13,ink,'lat')
+section('02','不同教材的写法',791)
+text('/ɚ/ → ə + r      /ɝ/ → ɜː + r      /ɛ/ → e      /i/ → iː      /u/ → uː      /ɹ/ → r',43,824,16,sub,'ipa')
+footer('用美式英语宽式标音依序拼读，不必输重音。')
+header(3,'安装与操作','先在应用试打或用记事本测试。测试版不必替换你原来的输入法。')
+section('A','Android · 7.0 及以上',218)
+lines(['安装 APK，打开「白珑音拼」就能试打，不必先启用系统键盘。',
+       '满意后点「启用键盘」，打开系统开关，再点「切换输入法」选白珑音拼。',
+       '顶部「模糊／语境」可开关，下方「换」回原输入法。',
+       '同签名的 0.1.0 测试版可以覆盖升级；无需关闭系统安全防护。'],45,252)
+rect(41,355,648,70,'#e9f5f0',10)
+lines(['不申请联网权限，不读剪贴板，不存输入历史。语境默认开，可在键盘顶部关闭。',
+       '普通文本栏最多查看光标前 64 字符，只临时提取最近两词；密码等受保护栏不读。'],
+      57,381,14.7,25,green)
+section('W','Windows · 小狼毫',480)
+lines(['用官方支持 Lua 的小狼毫。此包不含小狼毫程序，也不替换 0.1 方案。',
+       '托盘右键打开「用户文件夹」，把电脑包内 rime 目录下这三项放进去：'],45,516)
+rect(41,566,648,97,white,10)
+for j,a in enumerate(['bailong_ipa_v02.schema.yaml','bailong_ipa_v02_data/','lua/bailong_ipa_v02.lua']):
+ text(a,57,591+26*j,15,green,'code')
+lines(['重新部署，选「白珑音拼 0.2」。空格选首项（近音除外），数字键选候选。',
+       'Ctrl+Shift+7 切换近音，Ctrl+Shift+8 切换前词，亦可从方案选单切换。',
+       '前词默认关闭，只用本方案本会话已提交的词，不读其他应用的文本。'],45,693,15.5)
+text('小狼毫官方下载',45,789,15,violet)
+p.linkURL('https://rime.im/download/',(44,H-796,165,H-768),relative=0)
+text('更多排障见 Windows 压缩包中的「01-安装说明.txt」。',45,822,15,sub)
+footer('安卓模拟框架和 Rime 引擎验证通过；未在实体 Android 手机或 Windows 桌面实装。')
+p.save()
+print(ROOT/'desktop/Bailong-IPA-Guide.pdf')
