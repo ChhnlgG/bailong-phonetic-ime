@@ -1,0 +1,29 @@
+# Local builds, SDKs, and editor data (generated production lexicons are tracked)
+build/
+dist/
+.gradle/
+.idea/
+.vscode/
+*.iml
+local.properties
+*.class
+*.dex
+*.idsig
+*.apk
+*.aab
+**/__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
+
+# Private build keys and local secrets
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.pass
