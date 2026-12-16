@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 R="$ROBOLECTRIC_HOME"
-APK="$PWD/../build/Bailong-IPA-Android-0.1.0.apk"
+APK="$PWD/../build/Bailong-IPA-Android-0.2.3.apk"
 CLASSES="$(cat ../build/last-build)/classes"
 DST="$PWD/../build/integration"
 mkdir -p "$DST/com/android/tools" build
@@ -14,5 +14,5 @@ android_resource_apk=$APK
 android_custom_package=org.bailong.phonime
 EOF
 CP="$CLASSES:$(printf "%s:" "$R"/jars/*.jar)$ANDROID_HOME/platforms/android-35/android.jar"
-java com.sun.tools.javac.Main -encoding UTF-8 -proc:none -cp "$CP" -d "$DST" tests/AndroidBoardTest.java tests/KeyboardRender.java
-java -Xmx1600m -Djava.awt.headless=true -Drobolectric.offline=true -Drobolectric.dependency.dir="$R" -cp "$DST:$CP" org.junit.runner.JUnitCore org.bailong.phonime.AndroidBoardTest org.bailong.phonime.KeyboardRender
+java com.sun.tools.javac.Main -encoding UTF-8 -proc:none -cp "$CP" -d "$DST" tests/AndroidBoardTest.java tests/AndroidContext02Test.java tests/KeyboardRender.java tests/NarrowUi023Test.java tests/ImeSkin023Render.java
+java -Xmx1600m -Djava.awt.headless=true -Drobolectric.offline=true -Drobolectric.dependency.dir="$R" -cp "$DST:$CP" org.junit.runner.JUnitCore org.bailong.phonime.AndroidBoardTest org.bailong.phonime.AndroidContext02Test org.bailong.phonime.KeyboardRender org.bailong.phonime.NarrowUi023Test org.bailong.phonime.ImeSkin023Render
