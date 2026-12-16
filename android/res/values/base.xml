@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="subtype">英语 · IPA 音拼</string>
-    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+    <string name="subtype">英语 · 音标</string>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:windowBackground">#10101C</item>
-        <item name="android:statusBarColor">#10101C</item>
-        <item name="android:navigationBarColor">#10101C</item>
-        <item name="android:colorAccent">#C6B2FF</item>
+        <item name="android:windowBackground">#F6F5FC</item>
+        <item name="android:statusBarColor">#F6F5FC</item>
+        <item name="android:navigationBarColor">#F6F5FC</item>
+        <item name="android:colorAccent">#7A61B5</item>
     </style>
 </resources>
