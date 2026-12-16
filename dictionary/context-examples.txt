@@ -1,0 +1,380 @@
+# Curated left fragment > preferred word. The last word(s) are the context, not personal input.
+i can > see
+we can > see
+you can > see
+they can > see
+can you > see
+can i > see
+i could > see
+we could > see
+i cannot > see
+i couldn't > see
+you will > see
+we will > see
+want to > see
+able to > see
+wait and > see
+come and > see
+let me > see
+want me > see
+across the > sea
+out to > sea
+at the > sea
+to the > sea
+the deep > sea
+the open > sea
+by the > sea
+beside the > sea
+over the > sea
+of the > sea
+into the > sea
+the blue > sea
+sail the > sea
+upon the > sea
+i can > hear
+we could > hear
+i couldn't > hear
+did you > hear
+can you > hear
+i will > hear
+here and > there
+over > there
+from > there
+right > there
+over > here
+from > here
+come > here
+come back > here
+stay > here
+sitting > here
+i'm > here
+they lost > their
+they love > their
+children lost > their
+they brought > their
+they took > their
+they changed > their
+in > their
+with > their
+of > their
+including > their
+the kids > they're
+i think > they're
+told me > they're
+said that > they're
+turn > right
+your > right
+on the > right
+to the > right
+on your > right
+very > right
+you are > right
+you're > right
+was > right
+turning > right
+please > write
+to > write
+please can > write
+want to > write
+like to > write
+sit and > write
+students should > write
+must > write
+learn to > write
+cannot > write
+by > night
+at > night
+last > night
+good > night
+late at > night
+one > night
+the brave > knight
+the white > knight
+the black > knight
+a medieval > knight
+the medieval > knight
+brave > knight
+a > knight
+work all > night
+on a > plane
+the > plane
+a paper > plane
+airport the > plane
+board the > plane
+catch a > plane
+in > plain
+perfectly > plain
+it's > plain
+in the > plain
+wear and > tear
+a single > tear
+to > wear
+what to > wear
+do you > wear
+i don't > wear
+wonder > where
+know > where
+remember > where
+tell me > where
+do you > know
+i don't > know
+did you > know
+want to > know
+said > no
+answer is > no
+there is > no
+i said > no
+it's not > new
+a brand > new
+brand > new
+bought a > new
+don't you > know
+a > pair
+one > pair
+my > pair
+a ripe > pear
+a juicy > pear
+a green > pear
+ripe > pear
+eat a > pear
+just > ate
+i > ate
+she > ate
+he > ate
+they > ate
+he just > ate
+half past > eight
+at > eight
+there were > eight
+it was > eight
+around > eight
+the number > eight
+ten minus > eight
+she has > two
+have > two
+at least > two
+one or > two
+at most > two
+them > too
+far > too
+way > too
+much > too
+it's > too
+it is > too
+and me > too
+i need > to
+i have > to
+i want > to
+i'm going > to
+look > to
+need > to
+have > to
+going > to
+i'll > buy
+can > buy
+want to > buy
+going to > buy
+i > buy
+written > by
+made > by
+signed > by
+went > by
+judged > by
+stood > by
+walked > by
+say good > bye
+wave > bye
+said good > bye
+said > bye
+said his > piece
+one > piece
+another > piece
+a large > piece
+a small > piece
+a tiny > piece
+another little > piece
+the last > piece
+war and > peace
+fighting for > peace
+want > peace
+at > peace
+rest in > peace
+for world > peace
+room and > board
+on > board
+a wooden > board
+the surf > board
+he was > bored
+i feel > bored
+so > bored
+became > bored
+i'm > bored
+i got > bored
+red and > blue
+color > blue
+bright > blue
+pale > blue
+baby > blue
+navy > blue
+the wind > blew
+the storm > blew
+wind > blew
+she > blew
+it > blew
+the sun > rose
+my > son
+your > son
+their > son
+the eldest > son
+the rising > sun
+the hot > sun
+the setting > sun
+setting > sun
+rising > sun
+under the > sun
+deliver the > mail
+check the > mail
+send the > mail
+from the > mail
+a > male
+adult > male
+an adult > male
+of the > male
+the whole > week
+next > week
+a whole > week
+a single > week
+last > week
+he felt > weak
+you feel > weak
+too > weak
+look > weak
+very > weak
+old and > weak
+a baseball > bat
+say it > aloud
+read it > aloud
+think > aloud
+think it > aloud
+read > aloud
+not > allowed
+is not > allowed
+was not > allowed
+ever been > allowed
+will be > allowed
+got > past
+came > past
+walk > past
+went > past
+look > past
+has > passed
+she > passed
+i have > passed
+he has > passed
+has just > passed
+build a > site
+web > site
+the web > site
+construction > site
+at the > site
+in > sight
+lose > sight
+out of > sight
+catch > sight
+an amazing > sight
+remember to > cite
+you must > cite
+source you > cite
+make a > sale
+for > sale
+on > sale
+a big > sale
+boat can > sail
+set > sail
+ship will > sail
+under full > sail
+go > straight
+walk > straight
+stand > straight
+keep > straight
+through the > strait
+the bering > strait
+bering > strait
+put the > flour
+add the > flour
+wheat > flour
+mix the > flour
+cups of > flour
+a wild > flower
+pick a > flower
+a red > flower
+of the > flower
+pick the > flower
+to the > right
+hit the > brake
+press the > brake
+apply the > brake
+a hand > brake
+take a > break
+need a > break
+please don't > break
+don't > break
+gonna > break
+make or > break
+there are > four
+there were > four
+all > four
+the first > four
+wait > for
+waiting > for
+ready > for
+hoping > for
+looking > for
+see a > bee
+a honey > bee
+a bumble > bee
+there will > be
+i will > be
+it will > be
+can > be
+to > be
+would > be
+have to > be
+i will > meet
+nice to > meet
+plan to > meet
+want to > meet
+we will > meet
+can we > meet
+will > meet
+eat > meat
+the raw > meat
+with some > meat
+no > meat
+raw > meat
+you > won
+we > won
+she > won
+they > won
+have > won
+one and > one
+just > one
+only > one
+pick > one
+this > one
+i > would
+we > would
+what > would
+who > would
+she > would
+knot in > wood
+hard > wood
+a solid > wood
+chopped > wood
+made of > wood
+in the > wood
+said > hello
+say > hello
+i > love
+my > friend
+an old > friend
