@@ -18,7 +18,12 @@ java com.sun.tools.javac.Main -source 8 -target 8 -encoding UTF-8 -bootclasspath
 d8 --lib "$PLATFORM" --min-api 24 --output "$TEMP/dex" "$TEMP/classes.jar"
 (cd "$TEMP/dex" && zip -q -u "$TEMP/base.apk" classes.dex)
 zipalign -p -f 4 "$TEMP/base.apk" "$TEMP/aligned.apk"
-KEY="$OUT/phonime-testing.p12"
+SIGN_DIR="$OUT"
+if [[ -n "${BAILONG_SIGN_DIR:-}" ]]; then
+    SIGN_DIR="$BAILONG_SIGN_DIR"
+    [[ -s "$SIGN_DIR/phonime-testing.p12" && -s "$SIGN_DIR/phonime-testing.pass" ]] || { echo "Legacy signing material missing; stop rather than silently breaking updates."; exit 1; }
+fi
+KEY="$SIGN_DIR/phonime-testing.p12"
 if [[ ! -f "$KEY" ]]; then
     umask 077
     openssl rand -hex 24 >"$OUT/phonime-testing.pass"
@@ -26,8 +31,8 @@ if [[ ! -f "$KEY" ]]; then
       -storetype PKCS12 -storepass:file "$OUT/phonime-testing.pass" -alias bailong \
       -dname 'CN=Bailong Phonetic Local Test'
 fi
-APK="$OUT/Bailong-IPA-Android-0.1.0.apk"
-apksigner sign --ks "$KEY" --ks-key-alias bailong --ks-pass "file:$OUT/phonime-testing.pass" --out "$APK" "$TEMP/aligned.apk"
+APK="$OUT/Bailong-IPA-Android-0.2.3.apk"
+apksigner sign --ks "$KEY" --ks-key-alias bailong --ks-pass "file:$SIGN_DIR/phonime-testing.pass" --out "$APK" "$TEMP/aligned.apk"
 apksigner verify --verbose --print-certs "$APK"
 zipalign -c -p 4 "$APK"
 aapt dump badging "$APK" | grep -E "package:|sdkVersion|targetSdkVersion|launchable-activity|application-label|uses-permission|ime"

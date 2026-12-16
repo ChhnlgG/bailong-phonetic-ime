@@ -1,0 +1,36 @@
+# UTF-8
+schema:
+  schema_id: bailong_ipa_v02
+  name: 白珑音拼 0.2
+  version: "0.2.1"
+  author: [白珑]
+  description: |
+    美式音标反查、近音、词界短语。需要带 Lua 的小狼毫/Rime。
+    分号分开词，数字选词。Ctrl+Shift+7 切近音，Ctrl+Shift+8 切前词。
+    前词默认关闭。Esc 清空前词；从不读取目标应用已有文本。
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [音拼, ABC]
+  - name: bailong_fuzzy
+    reset: 1
+    states: [近音关, 近音开]
+  - name: bailong_context
+    reset: 0
+    states: [前词关, 前词开]
+engine:
+  processors: [lua_processor@*bailong_ipa_v02*processor, ascii_composer, key_binder, speller, selector, navigator, express_editor]
+  segmentors: [ascii_segmentor, abc_segmentor, fallback_segmentor]
+  translators: [lua_translator@*bailong_ipa_v02*translator]
+  filters: [uniquifier]
+menu:
+  page_size: 7
+speller:
+  alphabet: "abcdefghijklmnopqrstuvwxyz;"
+  initials: "abcdefghijklmnopqrstuvwxyz"
+  auto_select: false
+  max_code_length: 80
+key_binder:
+  bindings:
+    - { when: has_menu, accept: minus, send: Page_Up }
+    - { when: has_menu, accept: equal, send: Page_Down }

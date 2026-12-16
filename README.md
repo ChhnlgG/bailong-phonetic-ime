@@ -1,64 +1,66 @@
-# 白珑音拼 0.1.0
+# 白珑音拼
 
-安卓原生 InputMethodService 和 Windows 小狼毫/Rime 方案，共享一套美式英语的音标反查表。
-主流程是输入音素、查询拼写、手动选同音词。英语词本身才交给目标应用。
-手机包含独立练习界面，不必先启用系统键盘；电脑按物理键组合、预编辑区实时显示音标。
-快速上手见 desktop/Bailong-IPA-Guide.pdf、desktop/01-安装说明.txt。
+支持美式英语音标、离线反查拼写和手动选词。
+
+## 下载测试版 · 无需登录 GitHub
+
+- [Android 0.2.3 APK](https://github.com/ChhnlgG/bailong-phonetic-ime/releases/download/v0.2.3/Bailong-IPA-Android-0.2.3.apk)：Android 7.0 及以上；已有同签名测试版可覆盖。
+- [Windows 小狼毫方案 0.2.1](https://github.com/ChhnlgG/bailong-phonetic-ime/releases/download/v0.2.3/Bailong-IPA-Windows-Rime-0.2.1.zip)：需支持 Lua 的小狼毫；不含安卓白珑皮肤。
+- [完整源码 ZIP](https://github.com/ChhnlgG/bailong-phonetic-ime/releases/download/v0.2.3/Bailong-IPA-Source-0.2.3.zip) · [发布说明](https://github.com/ChhnlgG/bailong-phonetic-ime/releases/tag/v0.2.3)
+
+版本为测试版。Android 已过模拟框架测试，Windows 方案已过 librime + Lua 引擎测试，未在实体设备实装。
+
+
+0.2.3 是 **Android 简洁白珑键面**，见 [皮肤说明](皮肤说明.md)。候选只显示词，空格与回车贴纸仍有功能符号。此版本只改手机键面，桌面应用图标、Windows 小狼毫方案和输入逻辑均不变。
+
+按音标找英文拼写，再选一个词上屏。支持 Android 系统键盘和 Windows 小狼毫方案，两端使用同一套离线美式英语词典。快速上手请看 [0.2 键位与试打指南](desktop/Bailong-IPA-Guide.pdf)。
+
+## 0.2 新增
+
+- **模糊音标**：拼错、漏掉、多按或颠倒一个音，也能看到部分「近音」候选。比如把 /kæt/ 的 /æ/ 按成 /e/，候选里仍可找 `cat`。精确匹配优先；Windows 保留近音标签。请点击相应候选或在 Windows 用数字键确认，空格不会替你接受近音。开关在 Android 的「模糊」，或 Windows 的方案选单及 `Ctrl+Shift+7`。
+- **短语境排序**：开启「语境」后，`I can …` 和 `across the …` 再拼同一个 /siː/，首选分别是 `see` 和 `sea`。只重新排列与读音匹配的候选，不替你改字，也不是联网的整句预测。
+- **连拼短语**：在词之间长按空格（Windows 按分号 `;`），最多连拼四词，再选整条候选。例如 `xy;kan;sxi` → `I can see`。不需要开系统键盘就能在 Android 应用内试打；词界不是上屏或空格。
+
+近音仅尝试部分单音素编辑，短音串、专名、词库之外的发音或拼写不保证覆盖。大小写区别和同音词仍由人确认。不做开放式造句、语法改写或口语识别。
 
 ## Android
 
-- Android 7.0 / API 24 起。使用 API 35 编译和设定目标。AndroidManifest.xml 里没有 uses-permission；
-  服务的 BIND_INPUT_METHOD 是由系统持有的绑定限制，并非给本应用申请联网权限。
-- 先打开白珑音拼，点 s、iː、sea 在应用内练习；确认来源和读写范围后再到设置中启用。安装测试 APK 时不要关闭系统的安全防护。
-- 选词只提交该单词；成词时按空格提交首项并追加空格。ABC 和数字可直接输入，键盘右下的「换」可以切回常用输入法。
-- 读取的编辑器元数据只有输入栏类型和操作类型，不读取周边文本或剪贴板。组合在键盘本地维护；切换输入栏时清空。系统正确标记的密码栏只显示切换入口。
-- 源码：android/src/org/bailong/phonime/。主入口 MainActivity 和 PhoneticIME 共用 Board。Composer 管理组合和提交，Lexicon 是纯 Java 排序索引，从资产读取，无运行时网络或后端。
-- 在 Linux 上准备 JDK 17/21、Android SDK Platform 35、Build Tools 35.0.0、zip、openssl。把 ANDROID_HOME 设为 SDK 根目录，执行：
+1. Android 7.0 及以上。以前安装同签名 0.1.0 的可直接更新；用其他密钥自行构建的 APK 不能直接覆盖。不要为安装关闭系统安全防护。
+2. 打开应用先试打。成功后，从「启用键盘」进入系统设置，启用「白珑音拼」，再点「切换输入法」。右下角「换」可回原键盘。
+3. 点候选只上屏所选拼写；短按空格符号提交首选并补空格，首选为近音时须明确点击。普通英文和数字可直接输入。
+4. **隐私**：APK 不申请联网权限、不读剪贴板、不存输入历史。「语境」默认开启，可在键盘顶部关掉；开启时只在系统允许的普通文本栏请求光标前最多 64 字符，临时取最近两个英文词。系统正确标记的密码、数字、邮箱、网址及禁止个性化的输入框不读取语境。
 
-      bash build-android.sh
+源码入口：`android/src/org/bailong/phonime/MainActivity.java` 和 `PhoneticIME.java`；共用 `Board`、`Composer`、`Lexicon`。在 Linux 准备 JDK 17/21、Android SDK Platform 35、Build Tools 35.0.0、zip、openssl，设置 `ANDROID_HOME` 后运行：
 
-  脚本不下载依赖，成品在当前源码目录的同级 build/。首次构建自动生成本地**测试**密钥；务必保管好它，发布正式版本请改用自己的发布密钥。
-  本包不分发原测试私钥。用不同密钥重编译后，不能直接覆盖安装现有测试 APK。
+```sh
+bash build-android.sh
+```
+
+不下载构建依赖。成品在源码目录旁的 `build/`。首次构建可生成一把本地测试密钥；正式发布请用自己的发布密钥。**本源码包不包含已有测试私钥或密码。**
 
 ## Windows
 
-- 成品就是 desktop/rime/ 中两个 YAML 源文件。参照 desktop/01-安装说明.txt 放入小狼毫的用户目录，选中并重新部署。
-- 小狼毫本体不包含在此包。方案无 exe、无键盘钩子、无后台服务，不自动变更用户的中文输入方案。
+使用官方[小狼毫](https://rime.im/download/)中支持 Lua 的发行版。0.2 是增量方案，不替换 0.1 的原有文件，也不包含 EXE 或小狼毫本体。
 
-## 词典、排序与重建
+把 `desktop/rime/` 中下列三项复制到小狼毫托盘菜单「用户文件夹」所打开的位置（通常是 `%APPDATA%\Rime`），然后重新部署并选用「白珑音拼 0.2」。不要覆盖个人的 `rime.lua`、`default.custom.yaml` 或其他方案。
 
-- 底本：https://github.com/cmusphinx/cmudict ，源文件 dictionary/cmudict.dict。SHA-256：
-  81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22
-- 过滤非词条符号和大部分单独字母，保留多数专名；区分弱读 AH0 → ə 和 AH1/2 → ʌ；
-  ER0 → ər，ER1/2 → ɜːr；忽略重音数字。现有 40 个点选音素，非严格窄式标音。发音保留原美式词典变体。
-- 安卓和桌面共用同一个反查索引：125,088 个不同拼写，133,893 个读音/拼写对，114,993 个读音键串。按词频排序，补全次序因引擎而异。
-- 排序由 Robyn Speer 的 wordfreq 3.1.1 英语统计衍生：https://github.com/rspeer/wordfreq 。数据索引采用 CC BY-SA 4.0，
-  原始 CMUdict 许可另见 dictionary/LICENSE-CMUDICT.txt，署名和上游数据许可见 desktop/NOTICE.txt 与 desktop/LICENSE-DATA.txt，已同样打包入 APK。
-- 已含编译好的词典资产。要从底本重建，在隔离环境安装 Python 3.10+、wordfreq==3.1.1，运行：
+- `bailong_ipa_v02.schema.yaml`
+- `bailong_ipa_v02_data/`（整个目录）
+- `lua/bailong_ipa_v02.lua`（放入用户文件夹的 `lua/`）
 
-      python tools/lexicon.py
+键位沿用 0.1；`x` 是扩展前缀，顺序按键，不是组合键。`sxi` → /siː/，分号分词，数字选词；空格选当前非近音候选；Esc 清空拼读和暂存前词。方案选单或 `Ctrl+Shift+8` 可开启默认关闭的「前词」排序。Windows 方案只用当前会话里由本方案提交的最多两词（约 25 秒有效），**不读取其他应用已有的文字**。应用标识变化、切换到 ABC 或按 Esc 时清空。
 
-  会同时生成 Android 的 Keys.java、二进制词典和 Rime 的两份 YAML。重建速查卡另需 PyMuPDF、ReportLab 与 DejaVu 系统字体，执行 python tools/guide.py。
-  改键时只改 tools/lexicon.py 的 rows，更新例词和测试，不要只改某一端的生成物。
+详细路径和排障见 [Windows 安装说明](desktop/01-安装说明.txt)。`bailong_ipa.schema.yaml`、`bailong_ipa.dict.yaml` 是源码保留的 0.1 参考及原词典映射，不是 0.2 安装所需文件。
 
-## 回归验证
+## 词典、模型及重建
 
-- 纯 Java：安装 JDK 后，执行 bash tests/check-core.sh。它也会遍历所有词条，比对安卓二进制索引和 Rime 源表的精确候选集。
-- librime 1.13.1：安装开发包和 Rime prelude，建立专用空白测试目录（不要指向用户自己的 Rime 目录），示例：
+- 美式读音底本：[CMUdict](https://github.com/cmusphinx/cmudict)；保留 40 个音标键、约 12.5 万种英文拼写。弱读和卷舌对应方式见 PDF，采用便于拼读的宽式标音。
+- 拼写频率来自 [wordfreq 3.1.1](https://github.com/rspeer/wordfreq) 派生统计。上游署名和许可见 `dictionary/` 与两端资源中的 `LICENSE-DATA.txt`、`NOTICE.txt`。
+- 短语境模型为手写样例和公开英语文本派生的二、三词权重，非聊天模型。来源、范围与重建见 `dictionary/CONTEXT-NOTICE.md`；不打包原书或用户数据。
+- 用 `python tools/lexicon.py` 生成音标键、反查表和兼容 0.1 的 Rime 词典。运行 `python tools/context_model.py CORPUS_DIR` 可重建语境数据，目录下需要来源说明列出的 UTF-8 文本（文件名为 pg{编号}.txt）。再运行 `python tools/desktop_v02.py` 同步桌面数据。本源码已含生成的离线资源，普通构建无需下载语料。
 
-      dir=$(mktemp -d)
-      cp desktop/rime/*.yaml "$dir/"
-      printf 'patch:\n  schema_list:\n    - schema: bailong_ipa\n' > "$dir/default.custom.yaml"
-      g++ -std=c++17 tests/rime_test.cpp -lrime -o "$dir/test"
-      "$dir/test" /usr/share/rime-data "$dir"
+## 已做与未做
 
-  按键通过 librime C API 注入独立测试会话，检查音标预编辑、候选、同音词选择、提交、退格及 Esc 取消。不是真机 Windows UI 自动化。
-- Android：Robolectric 4.14.1 + JUnit 4.13.2，读取已打包资源，在模拟框架里对启动页和原生 IME 的触控、选词、编辑器提交、切换框、密码栏做验证。
-  API 29 和 35，各两个测试；另在 API 35 通过原生绘制模式渲染练习界面。测试使用模拟 InputConnection，并未在实体手机上安装。
-  测试用源码见 tests/AndroidBoardTest.java、tests/KeyboardRender.java。复跑说明在 tests/README.md。
-- 具体输出与截图见 tests/results/。本次构建的源码压缩包不包含私钥、证书密码或第三方 SDK。
-
-## 尚未覆盖
-
-英文按词选取，不做整句预测、不自动学习、不支持所有口音。专名和缩写可能需要通过 ABC 手动处理。用户原有输入法应保留作后备。
-Android 各家定制系统的权限页、Windows 的小狼毫前端及第三方应用兼容性尚待实机确认。
+- Java：检查模糊候选、准确优先、短语、开关、输入回退；遍历 133,893 个读音/拼写对核对原词库映射。
+- Android：签名校验、API 29/35 的 Robolectric 启动页与键盘测试。0.2.3 还覆盖 320dp 窄屏的工具条／候选切换、贴纸操作键、真实长按手势和横屏。Windows：librime 1.13.1 + Lua 本地测试会话的真实按键、候选与提交验证。
+- 这些测试不等同于在实体 Android 手机或 Windows 桌面安装；键盘仍为测试版。现有输入法建议保留，以便随时切回。

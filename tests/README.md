@@ -1,15 +1,23 @@
-# 模拟框架验证复跑
+# 白珑音拼 0.2.3 验证
 
-请在 Linux 上使用构建脚本生成的 classes 和签名 APK。单元与 Rime 验证命令见顶层 README.md。
+先进入源码根目录。以下为本地回归，不会向 GitHub 发布，不用用户的现有输入法配置。
 
-Android 集成验证使用 JUnit 4.13.2、Robolectric 4.14.1 和同版本运行依赖。推荐在本地 Android Gradle 测试项目中使用
-testOptions.unitTests.includeAndroidResources = true，并把本项目 android/{AndroidManifest.xml,res,assets,src} 作为主 source set，
-两个 Android 测试作为 test source set。运行测试时，先在工作目录下创建 build/ 供 KeyboardRender 写入结果。
-
-本次验证使用不依赖 Gradle 的 Shell 配置；可复用 run-robolectric.sh。外部测试库不打入应用或本源码包。
-1. 用 Maven 或 Gradle 解析 JUnit、Robolectric 和运行时依赖到单一目录，其中 AAR 解包提供 classes.jar，避免同名冲突。
-2. 在该目录的同级准备官方 Robolectric 的 android-all-instrumented-10-robolectric-5803371-i7.jar 和
-   android-all-instrumented-15-robolectric-12650502-i7.jar。依赖集合放在该目录的 jars/ 下。
-3. export ROBOLECTRIC_HOME=上述目录，ANDROID_HOME=Android SDK 根目录。
-4. 在源码目录执行 bash tests/run-robolectric.sh。套件使用程序的模拟输入框，无须真实用户数据、权限或在线服务。
-终端的 Invalid ID 0x00000000 是此模拟环境对无资源 ID 视图的诊断信息。请以 JUnit 输出和实际截图为准。
+- **核心**：JDK 17+。运行 `bash tests/check-core.sh`。覆盖准确／近音／补全分组，短语和拼写对齐，并遍历完整索引。
+- **Android**：先用 `ANDROID_HOME` 指定 Android SDK；运行 `bash build-android.sh` 编译测试包。再设置 `ROBOLECTRIC_HOME`，
+  其中 `jars/` 含 Robolectric 4.14.1、JUnit 4.13.2 及其运行库，环境根目录有 API 29 / 35 的 instrumented android-all。
+  运行 `bash tests/run-robolectric.sh`；覆盖试打、系统键盘的假 InputConnection、语境权限与字段切换。
+  Native Graphics Mode 下生成 `build/practice.png`、`build/ime-idle-320.png`、`build/ime-candidates-320.png` 和其他窄屏快照。
+  窄屏和横屏测试检查标签文字、字形是否被裁切、候选顺序和实际点击事件。
+- **Rime**：原生 C++17、librime 1.13.1（开发包、Rime prelude）与可加载的 librime-lua 模块。
+  新建空测试用户目录，拷贝 `desktop/rime/` 中 0.2 方案、`lua/` 与 `bailong_ipa_v02_data/` 三项，启用测试 schema：
+  
+  ```sh
+  dir=$(mktemp -d)
+  cp -r desktop/rime/{bailong_ipa_v02.schema.yaml,bailong_ipa_v02_data,lua} "$dir/"
+  printf 'patch:\n  schema_list:\n    - schema: bailong_ipa_v02\n' > "$dir/default.custom.yaml"
+  g++ -std=c++17 tests/rime_v02_test.cpp -lrime -ldl -o "$dir/test"
+  "$dir/test" /usr/share/rime-data "$dir" /path/to/librime-lua.so
+  ```
+  
+  最后一个参数为由系统发行版提供的 Lua 动态模块路径。覆盖近音不自动上屏、标签、按键／排序／密码模式、词界短语。
+- `results/` 中随包提供构建时的测试输出和实际测试界面。没有实体 Android 手机或 Windows 小狼毫前端的安装测试。

@@ -19,7 +19,8 @@ import org.robolectric.util.ReflectionHelpers;
 @Config(sdk={29,35},qualifiers="w360dp-h780dp-xhdpi")
 public class AndroidBoardTest {
   static View find(View root,String text){
-    if(root instanceof TextView&&((TextView)root).getText().toString().equals(text)&&root.getVisibility()==View.VISIBLE)return root;
+    if(root.getVisibility()!=View.VISIBLE)return null;
+    if(root instanceof TextView&&(((TextView)root).getText().toString().equals(text)||("candidate:"+text).equals(root.getTag()))&&root.getVisibility()==View.VISIBLE)return root;
     if(root instanceof ViewGroup){ViewGroup g=(ViewGroup)root;for(int i=0;i<g.getChildCount();++i){View v=find(g.getChildAt(i),text);if(v!=null)return v;}}
     return null;
   }
@@ -32,8 +33,8 @@ public class AndroidBoardTest {
   static void waitReady(View root)throws Exception{
     for(int i=0;i<200&&find(root,"正在打开离线词典…")!=null;i++){
       Thread.sleep(10);ShadowLooper.idleMainLooper();}
-    assertNull("missing assets",find(root,"词典载入失败，请重开键盘"));
-    assertNotNull("dictionary not loaded",find(root,"点音标拼读  ·  试试 k  æ  t"));
+    assertNull("missing assets",find(root,"词典不可用"));
+    assertNull("dictionary still loading",find(root,"正在打开离线词典…"));
   }
   @Test public void launcher()throws Exception{
     try(org.robolectric.android.controller.ActivityController<MainActivity> ctrl=Robolectric.buildActivity(MainActivity.class).setup()){
@@ -63,14 +64,14 @@ public class AndroidBoardTest {
       assertTrue("label clipped: "+label,key.getPaint().measureText(label)<key.getWidth());
     }
     tap(b,"s");tap(b,"iː");assertNotNull(find(b,"/siː/"));assertEquals("",output.toString());
-    tap(b,"sea");assertEquals("sea",output.toString());tap(b,"空格");
-    tap(b,"ʃ");tap(b,"iː");tap(b,"⌫");assertNotNull(find(b,"/ʃ/"));tap(b,"ɪ");tap(b,"p");tap(b,"首选＋空格");assertEquals("sea ship ",output.toString());
+    tap(b,"sea");assertEquals("sea",output.toString());tap(b,"␣");
+    tap(b,"ʃ");tap(b,"iː");tap(b,"⌫");assertNotNull(find(b,"/ʃ/"));tap(b,"ɪ");tap(b,"p");tap(b,"␣");assertEquals("sea ship ",output.toString());
     tap(b,"⌫");assertEquals("sea ship",output.toString());
     tap(b,"⇧");tap(b,"k");tap(b,"æ");tap(b,"t");tap(b,"Cat");assertEquals("sea shipCat",output.toString());
     tap(b,"k");service.onFinishInput();assertNull(find(b,"/k/"));
     info.inputType=InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD;service.onStartInput(info,false);assertNull(find(b,"æ"));assertNotNull(find(b,"密码栏 · 切换系统键盘"));
     info.inputType=InputType.TYPE_CLASS_NUMBER;service.onStartInput(info,false);tap(b,"7");assertEquals("sea shipCat7",output.toString());
-    info.inputType=InputType.TYPE_CLASS_TEXT;service.onStartInput(info,false);tap(b,"ABC");tap(b,"a");tap(b,"123");tap(b,"4");tap(b,"IPA");assertEquals("sea shipCat7a4",output.toString());
+    info.inputType=InputType.TYPE_CLASS_TEXT;service.onStartInput(info,false);tap(b,"ABC");tap(b,"a");tap(b,"123");tap(b,"4");tap(b,"ə");assertEquals("sea shipCat7a4",output.toString());
     service.onDestroy();
   }
 }
