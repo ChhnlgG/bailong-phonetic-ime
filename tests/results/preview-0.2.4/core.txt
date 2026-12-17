@@ -1,0 +1,29 @@
+prefix: turn [rxy] context=true fuzzy=true => [rye, wry, wrye, right…, right-hand…, rights…, writing…, write…, ride…, rise…, writer…, ryan…, rice…]
+prefix: please [rxy] context=false fuzzy=true => [rye, wry, wrye, right…, right-hand…, rights…, writing…, write…, ride…, rise…, writer…, ryan…, rice…]
+prefix: please [rxy] context=true fuzzy=true => [rye, wry, wrye, write…, right…, right-hand…, rights…, writing…, ride…, rise…, writer…, ryan…, rice…]
+prefix: turn [rxy] context=true fuzzy=false => [rye, wry, wrye, right…, right-hand…, rights…, writing…, write…, ride…, rise…, writer…, ryan…, rice…]
+prefix: please [rxy] context=false fuzzy=false => [rye, wry, wrye, right…, right-hand…, rights…, writing…, write…, ride…, rise…, writer…, ryan…, rice…]
+prefix: please [rxy] context=true fuzzy=false => [rye, wry, wrye, write…, right…, right-hand…, rights…, writing…, ride…, rise…, writer…, ryan…, rice…]
+external context off: [sxi] => [see, sea, si, sci, sie, tse, cie, sieh, seen…, season…, seems…, seem…, seeing…, scene…, secret…, senior…, c-code…, seat…]; [qkrxcs;xdq;sxi] => [across the sea, across the see, across the si, across the sci, across the sie, cross the sea~, cross the see~, cross the si~]
+exact/context:  [sxi] => see
+exact/context: I can  [sxi] => see
+exact/context: we sailed across the  [sxi] => sea
+exact/context: please  [rxyt] => write
+exact/context: turn  [rxyt] => right
+exact/context: I think  [xder] => they're
+exact/context: they lost  [xder] => their
+exact/context: over  [xder] => there
+exact/context: at least  [txu] => two
+exact/context: way  [txu] => too
+exact/context: I want  [txu] => to
+exact/context: near the  [xsip] => ship
+exact/context: near the  [xsxip] => sheep
+exact/context: half past  [xat] => eight
+exact/context: she just  [xat] => ate
+exact/context:  [xy;kan;sxi] => I can see
+exact/context:  [qkrxcs;xdq;sxi] => across the sea
+PASS: ranking, explicit fuzzy selection, context toggle, phrase candidates, prefix/quasi/no match.
+PASS: a candidate originally below #32 enters the top completions via context.
+rows = 133893
+PASS: 18 sequences, 40 keys, composition/selection/case/deletion/invalid input.
+PASS: all 133893 pronunciation/spelling rows and 114993 complete codes match the desktop source.
