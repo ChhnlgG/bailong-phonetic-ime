@@ -123,10 +123,13 @@ public final class Lexicon {
             for(Match m:edits)if(seen.add(m.word))out.add(m);
         }
         if(!complete)return out;
-        // Keep only a fixed number of high-ranked prefix completions.
+        // Score by context before the cutoff, without decoding rows that cannot make it.
         int[] best=new int[32],weight=new int[32];int count=0;
+        int maxBonus=prev.length==0?0:model.maxBoost();
         for(int i=start;i<end;i++){
             int at=offsets[i], merit=rank(at)*4-u(at)*5;
+            if(count==best.length&&(long)merit+maxBonus<=weight[count-1])continue;
+            if(maxBonus!=0)merit+=model.boost(prev,word(i));
             if(count==best.length&&merit<=weight[count-1])continue;
             int idx=Math.min(count,best.length-1);
             while(idx!=0&&merit>weight[idx-1]){best[idx]=best[idx-1];weight[idx]=weight[idx-1];idx--;}
@@ -134,13 +137,14 @@ public final class Lexicon {
         }
         int n=0;
         for(int i=0;i<count&&n<10;i++){
-            String w=word(best[i]);if(seen.add(w)){out.add(new Match(w,Match.Kind.COMPLETION,weight[i]+model.boost(prev,w),9));n++;}
+            String w=word(best[i]);if(seen.add(w)){out.add(new Match(w,Match.Kind.COMPLETION,weight[i],9));n++;}
         }
         return out;
     }
     public List<Match> search(String code){return search(code,new String[0],false,false);}
     public List<Match> search(String code,String[] context,boolean allowFuzzy,boolean useContext){
         if(code==null||code.isEmpty()||code.length()>80)return new ArrayList<>();
+        // The switch controls only text left of the cursor, never words in this composition.
         String[] seed=useContext?context:new String[0];
         if(code.indexOf(';')<0)return single(code,seed,allowFuzzy,true);
         String[] parts=code.split(";",-1);
@@ -159,7 +163,7 @@ public final class Lexicon {
                     Match m=cases.get(t);if(m.kind!=Match.Kind.EXACT&&p.kind!=Match.Kind.EXACT)continue;
                     String phrase=p.word.isEmpty()?m.word:p.word+" "+m.word;
                     Match.Kind kind=m.exact?p.kind:m.kind;
-                    newPath.add(new Path(phrase,useContext?ContextModel.after(p.left,m.word):seed,p.score+m.score,p.cost+m.cost,kind));
+                    newPath.add(new Path(phrase,ContextModel.after(p.left,m.word),p.score+m.score,p.cost+m.cost,kind));
                 }
             }
             newPath.sort(Comparator.comparingInt((Path p)->p.cost).thenComparing(Comparator.comparingInt((Path p)->p.score).reversed()).thenComparing(p->p.word));

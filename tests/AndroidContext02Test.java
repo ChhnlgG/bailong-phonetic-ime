@@ -78,6 +78,47 @@ public class AndroidContext02Test {
     waitFor(requests,4);
     service.onFinishInput();ctrl.destroy();
   }
+  static void checkPrefix(Board b,AtomicInteger requests,int expectedReads,boolean preferWrite)throws Exception{
+    tap(b,"r");tap(b,"aɪ");waitFor(requests,expectedReads);
+    assertEquals(0,position(b,"候选 rye"));
+    int right=position(b,"补全 right"),write=position(b,"补全 write");
+    assertTrue("right="+right+", write="+write+", preferWrite="+preferWrite,
+        preferWrite?write<right:right<write);
+  }
+  @Test public void completionContextRespectsToggleAndEditor()throws Exception{
+    var ctrl=Robolectric.buildService(PhoneticIME.class).create();
+    PhoneticIME service=ctrl.get();
+    try{
+      Board b=(Board)service.onCreateInputView();
+      AtomicInteger requests=new AtomicInteger();
+      InputConnection ic=new BaseInputConnection(b,true){
+        @Override public CharSequence getTextBeforeCursor(int count,int flags){
+          requests.incrementAndGet();return "please ";
+        }
+      };
+      ReflectionHelpers.setField(service,"mStartedInputConnection",ic);
+      EditorInfo normal=new EditorInfo();normal.inputType=InputType.TYPE_CLASS_TEXT;
+      service.onStartInput(normal,false);AndroidBoardTest.waitReady(b);
+      tap(b,"语境：开");
+      checkPrefix(b,requests,0,false);
+      assertTrue(AndroidBoardTest.find(b,"⌫").performLongClick());
+      tap(b,"语境：关");
+      checkPrefix(b,requests,1,true);
+
+      // Change fields mid-composition: ignore the last "please" and don't read again.
+      EditorInfo email=new EditorInfo();
+      email.inputType=InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS;
+      service.onStartInput(email,false);
+      assertNotNull(desc(b,"本字段不能读取语境"));
+      checkPrefix(b,requests,1,false);
+      EditorInfo password=new EditorInfo();
+      password.inputType=InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD;
+      service.onStartInput(password,false);
+      assertNull(desc(b,"补全 write"));assertNull(desc(b,"音标 r"));
+      assertNotNull(AndroidBoardTest.find(b,"密码栏 · 切换系统键盘"));
+      waitFor(requests,1);
+    }finally{service.onFinishInput();ctrl.destroy();}
+  }
   @Test public void displayFuzzyAndBuildWholePhrase()throws Exception{
     try(var ctrl=Robolectric.buildActivity(MainActivity.class).setup()){
       View root=ctrl.get().getWindow().getDecorView();

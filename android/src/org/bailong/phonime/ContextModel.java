@@ -10,7 +10,14 @@ public final class ContextModel {
     private static final Pattern WORD=Pattern.compile("[a-z]+(?:'[a-z]+)?");
     static final ContextModel EMPTY=new ContextModel(Collections.<String,Integer>emptyMap());
     private final Map<String,Integer> entries;
-    public ContextModel(Map<String,Integer> data){entries=data;}
+    private final int maxBoost;
+    public ContextModel(Map<String,Integer> data){
+        entries=data;
+        int peak=0;
+        for(int score:data.values())peak=Math.max(peak,score);
+        maxBoost=peak;
+    }
+    int maxBoost(){return maxBoost;}
     static ContextModel read(InputStream input)throws IOException{
         Map<String,Integer> tab=new HashMap<>();
         try(BufferedReader rd=new BufferedReader(new InputStreamReader(input,StandardCharsets.UTF_8),32768)){

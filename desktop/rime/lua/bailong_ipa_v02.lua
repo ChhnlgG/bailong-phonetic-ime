@@ -47,7 +47,7 @@ local function read(name,mode)
 end
 local function load()
   if D then return D end
-  local x={code={},word={},freq={},sym={},units={},near={},weights={}}
+  local x={code={},word={},freq={},sym={},units={},near={},weights={},max_boost=0}
   for line in read("keys.tsv"):lines("L") do
     local k,s=line:match("^([a-z]+)\t([^\r\n]+)")
     if k and s then x.sym[k]=s;x.units[#x.units+1]=k end
@@ -62,7 +62,11 @@ local function load()
   end
   for line in read("contexts.tsv"):lines("L") do
     local key,rank=line:match("^([^#]+\t[^%\t]+)\t([0-9]+)")
-    if key and rank then x.weights[key]=tonumber(rank) end
+    if key and rank then
+      local score=tonumber(rank)
+      x.weights[key]=score
+      x.max_boost=math.max(x.max_boost,score)
+    end
   end
   local f=read("lexicon.bin")
   local b=f:read("*a");f:close()
@@ -158,20 +162,25 @@ local function one(x,s,left,fuzz,complete)
     end
   end
   if complete then
+    -- Score before the cutoff; skip rows whose best possible score cannot make it.
     local top={}
+    local max_bonus=#left>0 and x.max_boost or 0
     for i=start,last-1 do
       local merit=x.freq[i]*4-#x.code[i]*5
-      if #top<32 or merit>top[32].merit then
-        local at=math.min(#top+1,32)
-        while at>1 and merit>top[at-1].merit do top[at]=top[at-1];at=at-1 end
-        top[at]={i=i,merit=merit}
+      if #top<32 or merit+max_bonus>top[32].merit then
+        if max_bonus~=0 then merit=merit+boost(x,left,x.word[i]) end
+        if #top<32 or merit>top[32].merit then
+          local at=math.min(#top+1,32)
+          while at>1 and merit>top[at-1].merit do top[at]=top[at-1];at=at-1 end
+          top[at]={i=i,merit=merit}
+        end
       end
     end
     local n=0
     for _,value in ipairs(top) do
       local w=x.word[value.i]
       if not seen[w] then
-        out[#out+1]={word=w,kind="completion",score=value.merit+boost(x,left,w),cost=9}
+        out[#out+1]={word=w,kind="completion",score=value.merit,cost=9}
         seen[w]=true;n=n+1
         if n==10 then break end
       end
@@ -186,6 +195,7 @@ local function search(x,s,left,fuzzy)
   local trailing=parts[#parts]==""
   if #parts>4 then return EMPTY end
   if trailing then parts[#parts]=nil end
+  -- The optional session history seeds the phrase; its own words always provide context.
   local beam={{word="",left=left,kind="exact",score=0,cost=0}}
   for i,p in ipairs(parts) do
     if p=="" then return EMPTY end

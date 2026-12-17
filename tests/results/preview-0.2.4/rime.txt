@@ -1,0 +1,22 @@
+librime 1.13.1 + Lua
+kat | kæt | cat(首选) kat(精确) catt(精确) katt(精确) cut(近音) cad(近音) gat(近音)
+xsip | ʃɪp | ship(首选) shipp(精确) hip(近音) chip(近音) sheep(近音) sip(近音) shep(近音)
+xsxip | ʃiːp | sheep(首选) ship(近音) cheap(近音) heap(近音) seep(近音) she(近音) xi(近音)
+sxi | siː | see(首选) sea(精确) si(精确) sci(精确) sie(精确) tse(精确) cie(精确)
+qkrxcs;xdq;sxi | əkrɔːs | ðə | siː | across the sea(首选) across the see(精确) across the si(精确) across the sci(精确) across the sie(精确) cross the sea(近音) cross the see(近音)
+context off /raɪ/ | right #4, write #8
+sxi | siː | see(首选) sea(精确) si(精确) sci(精确) sie(精确) tse(精确) cie(精确)
+sxi | siː | sea(首选) see(精确) si(精确) sci(精确) sie(精确) tse(精确) cie(精确)
+rxyt | raɪt | write(首选) right(精确) wright(精确) rite(精确) reit(精确) light(近音) ride(近音)
+rxyt | raɪt | right(首选) write(精确) wright(精确) rite(精确) reit(精确) light(近音) ride(近音)
+turn /raɪ/ | right #4, write #8
+switched to password /raɪ/ | right #4, write #8
+password cleared history /raɪ/ | right #4, write #8
+please /raɪ/ | right #5, write #4
+disabled mid-composition /raɪ/ | right #4, write #8
+reenabling cannot replay prior history /raɪ/ | right #4, write #8
+sxi | siː | see(首选) sea(精确) si(精确) sci(精确) sie(精确) tse(精确) cie(精确)
+xy;kan;sxi | aɪ | kæn | siː | I can see(首选) I can sea(精确) eye can see(精确) I can si(精确) I can sci(精确) ai can see(精确) I can sie(精确)
+qkrxcs;xdq;sxi | əkrɔːs | ðə | siː | across the sea(首选) across the see(精确) across the si(精确) across the sci(精确) across the sie(精确) cross the sea(近音) cross the see(近音)
+sxi | siː | see(首选) sea(精确) si(精确) sci(精确) sie(精确) tse(精确) cie(精确)
+PASS: labeled edits, exact ranking, context commands/resets, two phrase compositions.

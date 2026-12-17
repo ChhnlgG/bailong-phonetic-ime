@@ -2,7 +2,7 @@
 schema:
   schema_id: bailong_ipa_v02
   name: 白珑音拼 0.2
-  version: "0.2.1"
+  version: "0.2.2"
   author: [白珑]
   description: |
     美式音标反查、近音、词界短语。需要带 Lua 的小狼毫/Rime。

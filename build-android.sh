@@ -31,7 +31,7 @@ if [[ ! -f "$KEY" ]]; then
       -storetype PKCS12 -storepass:file "$OUT/phonime-testing.pass" -alias bailong \
       -dname 'CN=Bailong Phonetic Local Test'
 fi
-APK="$OUT/Bailong-IPA-Android-0.2.3.apk"
+APK="$OUT/Bailong-IPA-Android-0.2.4.apk"
 apksigner sign --ks "$KEY" --ks-key-alias bailong --ks-pass "file:$SIGN_DIR/phonime-testing.pass" --out "$APK" "$TEMP/aligned.apk"
 apksigner verify --verbose --print-certs "$APK"
 zipalign -c -p 4 "$APK"

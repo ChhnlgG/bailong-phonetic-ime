@@ -1,0 +1,10 @@
+Public 0.2.3 APK: package: name='org.bailong.phonime' versionCode='203' versionName='0.2.3' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+Preview 0.2.4 APK: package: name='org.bailong.phonime' versionCode='204' versionName='0.2.4' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+provides-component:'ime'
+Both APK certificates SHA-256: e87fdba7065cd256bf00e7b12f11a570805914f1b4ce338494a0f2b9a7502424
+Alignment: pass
+Preview APK requests no permissions.
+Package, signature and versionCode match Android upgrade conditions; no physical installation performed.

@@ -65,6 +65,44 @@ tap(v,"ʃ");tap(v,"iː");tap(v,"p");
         assertNull(desc(v,"候选 sheep"));assertNotNull(find(v,"sheep"));
       }
     }
+    @Test public void blockedSubmitHintsAreLocalAndTemporary()throws Exception{
+        String near="近音，请点选",none="没找到，试试退一音";
+        StringBuilder editor=new StringBuilder();
+        var context=new java.util.concurrent.atomic.AtomicReference<java.util.function.Consumer<String[]>>();
+        Board b=new Board(RuntimeEnvironment.getApplication(),new Composer.Sink(){
+            public void put(String s){editor.append(s);}
+            public void backward(){fail("unexpected editor deletion");}
+            public void enter(){fail("unexpected editor action");}
+        },()->{},false,context::set);
+        waitReady(b);
+        tap(b,"k");tap(b,"t");tap(b,"æ");
+        View cat=desc(b,"近音 cat");assertNotNull(cat);assertNull(find(b,near));
+        tap(b,"␣");assertSame(cat,desc(b,"近音 cat"));assertNotNull(find(b,near));
+        context.get().accept(new String[]{"the"}); // late context must not dismiss the hint
+        b.measure(View.MeasureSpec.makeMeasureSpec(640,View.MeasureSpec.EXACTLY),
+                  View.MeasureSpec.makeMeasureSpec(1200,View.MeasureSpec.AT_MOST));
+        int height=b.getMeasuredHeight();
+        KeyboardRender.render(b,"ime-near-hint-320",640,height);
+        checkText((TextView)find(b,near));checkText((TextView)find(b,"/ktæ/"));
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(1100,java.util.concurrent.TimeUnit.MILLISECONDS);
+        tap(b,"↵"); // a second tap restarts the timeout
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(1000,java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertNotNull(find(b,near));assertEquals("",editor.toString());
+        tap(b,"cat");assertNull(find(b,near));assertEquals("cat",editor.toString());
+
+        for(int i=0;i<8;i++)tap(b,"z");
+        assertNull(find(b,none));tap(b,"↵");
+        KeyboardRender.render(b,"ime-no-match-hint-320",640,height);
+        checkText((TextView)find(b,none));checkText((TextView)find(b,"/zzzzzzzz/"));
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(2200,java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertNull(find(b,none));assertNotNull(find(b,"/zzzzzzzz/"));
+        tap(b,"␣");assertNotNull(find(b,none));tap(b,"⌫");assertNull(find(b,none));
+        tap(b,"↵");assertNotNull(find(b,none));b.end();assertNull(find(b,none));
+        b.setContextAllowed(false);context.set(null);
+        tap(b,"k");tap(b,"t");tap(b,"æ");tap(b,"␣");
+        assertNull(context.get());assertNull(find(b,near));assertEquals("cat",editor.toString());
+        b.reset(true,false,"完成");assertNull(find(b,"␣"));assertNull(find(b,"/ktæ/"));
+    }
     @Test public void longSpaceTouchOnlyAddsBoundary()throws Exception{
       try(var activity=Robolectric.buildActivity(MainActivity.class).setup()){
         View v=activity.get().findViewById(android.R.id.content);

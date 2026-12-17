@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 R="$ROBOLECTRIC_HOME"
-APK="$PWD/../build/Bailong-IPA-Android-0.2.3.apk"
+APK="$PWD/../build/Bailong-IPA-Android-0.2.4.apk"
 CLASSES="$(cat ../build/last-build)/classes"
 DST="$PWD/../build/integration"
 mkdir -p "$DST/com/android/tools" build
