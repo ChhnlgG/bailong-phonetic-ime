@@ -18,6 +18,9 @@ import static org.bailong.phonime.Skin.*;
 final class Board extends LinearLayout {
     private final Composer c;
     private final TextView preedit,fuzzyControl,contextControl,stickers,idleNote;
+    private final TextView submitHint;
+    private final Handler main=new Handler(Looper.getMainLooper());
+    private final Runnable dismissHint=this::clearSubmitHint;
     private final Bitmap portrait;
     private final int idleHeight,inputHeight;
     private final ImageView mascot;
@@ -67,7 +70,13 @@ final class Board extends LinearLayout {
         preedit=text(ctx,"",INK,18,true);preedit.setSingleLine(true);preedit.setHorizontallyScrolling(false);
         preedit.setEllipsize(TextUtils.TruncateAt.START);
         preedit.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);preedit.setPadding(d(13),0,d(6),0);
-        top.addView(preedit,new LayoutParams(FILL,FILL));
+        top.addView(preedit,new LayoutParams(0,FILL,1));
+        submitHint=text(ctx,"",MINT_INK,13,false);
+        submitHint.setTextSize(TypedValue.COMPLEX_UNIT_DIP,compact?12:13);
+        submitHint.setSingleLine(true);submitHint.setHorizontallyScrolling(false);
+        submitHint.setPadding(d(6),0,d(10),0);
+        submitHint.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
+        submitHint.setVisibility(GONE);top.addView(submitHint,new LayoutParams(WRAP,FILL));
 
         scroll=new HorizontalScrollView(ctx);
         scroll.setHorizontalScrollBarEnabled(false);scroll.setClipToPadding(false);
@@ -132,7 +141,8 @@ final class Board extends LinearLayout {
         int generation=++contextGeneration;
         contextSource.previous(result->{
             if(generation==contextGeneration&&c.active()&&contextAllowed&&c.contextual()){
-                c.left(result);drawChoices();
+                // A late context response is not a new keystroke.
+                c.left(result);drawChoices(true);
             }
         });
     }
@@ -170,7 +180,7 @@ final class Board extends LinearLayout {
         key(bottom,mode==0?"ABC":"ə",MINT,LOW,15,1.1f,()->setMode(mode==0?1:0)).setContentDescription(mode==0?"切换到字母键盘，清空当前拼读":"返回音标键盘");
         key(bottom,mode==2?"ABC":"123",DIM,LOW,14,1,()->setMode(mode==2?1:2)).setContentDescription("切换数字符号或字母，清空当前拼读");
         shift=key(bottom,"⇧",DIM,LOW,17,1f,()->{c.setCapital(c.capital()+1);drawChoices();});
-        space=stickerKey(bottom,true,2.55f,()->{c.space();drawChoices();});
+        space=stickerKey(bottom,true,2.55f,()->submit(true));
         // Consume the hold even at the start or after the last allowed boundary.
         // Returning true prevents the ordinary click from submitting the first word on release.
         space.setOnLongClickListener(v->{
@@ -180,8 +190,32 @@ final class Board extends LinearLayout {
         TextView back=key(bottom,"⌫",INK,LOW,19,1f,()->{c.backspace();drawChoices();});
         back.setContentDescription("删除一个音标或退格");
         back.setOnLongClickListener(v->{if(c.active()){contextGeneration++;c.clear();drawChoices();return true;}return false;});
-        enter=stickerKey(bottom,false,1.25f,()->{c.enter();drawChoices();});
+        enter=stickerKey(bottom,false,1.25f,()->submit(false));
         key(bottom,"换",MINT,LOW,14,.9f,switchIme).setContentDescription("选择系统输入法");
+    }
+    private void submit(boolean addSpace){
+        if(restricted)return;
+        if(addSpace)c.space();else c.enter();
+        // Only a refused commit leaves a composition. Keep its candidates and scroll position.
+        if(!c.active()){drawChoices();return;}
+        if(!contextAllowed||mode!=0)return;
+        main.removeCallbacks(dismissHint);
+        submitHint.setText(blockedReason());
+        submitHint.setVisibility(VISIBLE);
+        main.postDelayed(dismissHint,1800);
+    }
+    private String blockedReason(){
+        if(loading)return "正在打开词典…";
+        if(failed)return "词典不可用";
+        return c.needsExplicitChoice()?"近音，请点选":"没找到，试试退一音";
+    }
+    private void clearSubmitHint(){
+        if(submitHint.getVisibility()!=VISIBLE)return;
+        main.removeCallbacks(dismissHint);
+        submitHint.setVisibility(GONE);
+    }
+    @Override protected void onDetachedFromWindow(){
+        clearSubmitHint();super.onDetachedFromWindow();
     }
     private StickerKey stickerKey(LinearLayout row,boolean isSpace,float weight,Runnable action){
         StickerKey key=new StickerKey(getContext(),portrait,isSpace,action);
@@ -216,7 +250,9 @@ final class Board extends LinearLayout {
         final int w=Math.max(d(first?71:53),(int)Math.ceil(wordWidth)+d(24));
         LayoutParams p=new LayoutParams(w,FILL);p.setMargins(d(1),d(2),d(3),d(3));choices.addView(b,p);
     }
-    private void drawChoices(){
+    private void drawChoices(){drawChoices(false);}
+    private void drawChoices(boolean keepHint){
+        if(!keepHint)clearSubmitHint();
         Context ctx=getContext();choices.removeAllViews();scroll.scrollTo(0,0);
         boolean phonetic=mode==0&&!restricted,typing=phonetic&&c.active();
         View idle=header.findViewById(android.R.id.custom);
@@ -244,9 +280,11 @@ final class Board extends LinearLayout {
         boolean confirm=!typing||(hasChoices&&!c.needsExplicitChoice());
         space.state("␣",decorated,confirm);
         enter.state(typing?"↵":actionGlyph(actionName),decorated,confirm);
+        if(keepHint&&submitHint.getVisibility()==VISIBLE&&
+           (confirm||!blockedReason().contentEquals(submitHint.getText())))clearSubmitHint();
         space.setContentDescription(!typing?"空格":!confirm?
-            "不会自动上屏；点选候选，或长按空格分词":"提交第一候选并加空格；长按空格分词");
-        enter.setContentDescription(!typing?actionName:!confirm?"不会自动上屏；请从候选栏选择":"提交第一候选，不加空格");
+            "不会自动上屏；"+blockedReason()+"；长按空格分词":"提交第一候选并加空格；长按空格分词");
+        enter.setContentDescription(!typing?actionName:!confirm?"不会自动上屏；"+blockedReason():"提交第一候选，不加空格");
         idleNote.setVisibility(loading||failed?VISIBLE:GONE);
         idleNote.setTextColor(failed?WARN:DIM);
         idleNote.setText(failed?"词典不可用":loading?"正在打开离线词典…":"");
