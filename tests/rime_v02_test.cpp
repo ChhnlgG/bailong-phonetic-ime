@@ -40,6 +40,31 @@ bool has(const State &s,string word,string tag){
   for(auto &m:s.items)if(m.text==word&&m.comment==tag)return true;
   return false;
 }
+// write normally lands on page 2. Read the whole menu, not just page_size entries.
+void check_prefix(const string& label,bool preferWrite,bool newInput=true){
+  State x=newInput?type("rxy"):state();
+  require(x.preedit=="raɪ"&&!x.items.empty()&&x.items[0].text=="rye"&&x.items[0].comment=="首选",
+          label+": exact /raɪ/ still leads");
+  RimeCandidateListIterator it{};
+  require(api->candidate_list_begin(s,&it),label+": candidate list");
+  int right=-1,write=-1,index=0;
+  bool pastExact=false,pastFuzzy=false;
+  while(api->candidate_list_next(&it)){
+    const auto& item=it.candidate;
+    string word=item.text,tag=item.comment?item.comment:"";
+    if(tag=="补全"){
+      pastExact=pastFuzzy=true;
+      if(word=="right")right=index;
+      if(word=="write")write=index;
+    }else if(tag=="近音"){
+      require(!pastFuzzy,label+": near sound after a completion");pastExact=true;
+    }else require(!pastExact,label+": exact match displaced");
+    ++index;
+  }
+  api->candidate_list_end(&it);
+  cout<<label<<" /raɪ/ | right #"<<right+1<<", write #"<<write+1<<endl;
+  require(right>=0&&write>=0&&(preferWrite?write<right:right<write),label+": completion order");
+}
 int main(int argc,char**argv){
  assert(argc==4);
  api=rime_get_api();
@@ -65,11 +90,25 @@ int main(int argc,char**argv){
  require(has(type("kqmpy"),"computer","补全"),"prefix is completion");
  require(type("zzzzzzzz").items.empty(),"no-match input");api->process_key(s,' ',0);require(commit().empty(),"no raw commit on invalid input");
  reset();require(!api->get_option(s,"bailong_context"),"desktop context off by default");
+ // Context off: previously committed words and the current explicit phrase are different.
+ choose("qkrxcs","across");choose("xdq","the");expected("sxi","see","siː");
+ reset();expected("qkrxcs;xdq;sxi","across the sea","əkrɔːs | ðə | siː");
+ reset();choose("plxiz","please");check_prefix("context off",false);
+ reset();
  api->process_key(s,'8',5);require(api->get_option(s,"bailong_context"),"physical context shortcut on");
  choose("xy","I");choose("kan","can");expected("sxi","see","siː");
  reset();choose("qkrxcs","across");choose("xdq","the");expected("sxi","sea","siː");
  reset();choose("plxiz","please");expected("rxyt","write","raɪt");
  reset();choose("txrrn","turn");expected("rxyt","right","raɪt");
+ reset();choose("txrrn","turn");check_prefix("turn",false);
+ reset();choose("plxiz","please");api->set_option(s,"_password",True);
+ check_prefix("switched to password",false);
+ api->set_option(s,"_password",False);check_prefix("password cleared history",false);
+ reset();choose("plxiz","please");check_prefix("please",true);
+ api->process_key(s,'8',5);require(!api->get_option(s,"bailong_context"),"context switched off");
+ check_prefix("disabled mid-composition",false,false);
+ api->process_key(s,'8',5);require(api->get_option(s,"bailong_context"),"context switched back on");
+ check_prefix("reenabling cannot replay prior history",false,false);
  reset();choose("qkrxcs","across");choose("xdq","the");
  api->set_property(s,"client_app","another.exe");expected("sxi","see","siː");
  reset();expected("xy;kan;sxi","I can see","aɪ | kæn | siː");
