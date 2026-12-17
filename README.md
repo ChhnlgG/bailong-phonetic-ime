@@ -2,16 +2,19 @@
 
 支持美式英语音标、离线反查拼写和手动选词。
 
-## 下载测试版 · 无需登录 GitHub
+## 下载 v0.2.4 预发布 · 无需登录 GitHub
 
-- [Android 0.2.3 APK](https://github.com/ChhnlgG/bailong-phonetic-ime/releases/download/v0.2.3/Bailong-IPA-Android-0.2.3.apk)：Android 7.0 及以上；已有同签名测试版可覆盖。
-- [Windows 小狼毫方案 0.2.1](https://github.com/ChhnlgG/bailong-phonetic-ime/releases/download/v0.2.3/Bailong-IPA-Windows-Rime-0.2.1.zip)：需支持 Lua 的小狼毫；不含安卓白珑皮肤。
-- [完整源码 ZIP](https://github.com/ChhnlgG/bailong-phonetic-ime/releases/download/v0.2.3/Bailong-IPA-Source-0.2.3.zip) · [发布说明](https://github.com/ChhnlgG/bailong-phonetic-ime/releases/tag/v0.2.3)
+- [Android 0.2.4 APK](https://github.com/ChhnlgG/bailong-phonetic-ime/releases/download/v0.2.4/Bailong-IPA-Android-0.2.4.apk)：Android 7.0 及以上，可覆盖同签名旧版，不用先卸载。
+- [Windows 小狼毫方案 0.2.2](https://github.com/ChhnlgG/bailong-phonetic-ime/releases/download/v0.2.4/Bailong-IPA-Windows-Rime-0.2.2.zip)：需支持 Lua 的小狼毫，不含 Android 皮肤。
+- [完整源码 ZIP](https://github.com/ChhnlgG/bailong-phonetic-ime/releases/download/v0.2.4/Bailong-IPA-Source-0.2.4.zip) · [SHA-256 校验文件](https://github.com/ChhnlgG/bailong-phonetic-ime/releases/download/v0.2.4/SHA256SUMS.txt) · [发布说明](https://github.com/ChhnlgG/bailong-phonetic-ime/releases/tag/v0.2.4) · [上一版 v0.2.3](https://github.com/ChhnlgG/bailong-phonetic-ime/releases/tag/v0.2.3)
 
-版本为测试版。Android 已过模拟框架测试，Windows 方案已过 librime + Lua 引擎测试，未在实体设备实装。
+## 这版有什么变化
 
+- **补全按前文排序**：只输入 /raɪ/，开启前文后，`turn` 后的补全更偏向 `right`，`please` 后更偏向 `write`。完整匹配读音的词仍然排在补全项前面。
+- Android「语境」和 Windows「前词」只控制是否参考已提交的前文；关闭后仍用当前未提交、手动分词的短语进行排序。两端仍离线，未放开任何输入框的读取权限。
+- **Android 短提示**：按空格或回车不能上屏时，普通文本栏会短暂提示「近音，请点选」或「没找到，试试退一音」，不会改动已经输入的内容。
 
-0.2.3 是 **Android 简洁白珑键面**，见 [皮肤说明](皮肤说明.md)。候选只显示词，空格与回车贴纸仍有功能符号。此版本只改手机键面，桌面应用图标、Windows 小狼毫方案和输入逻辑均不变。
+沿用 0.2.3 的[简洁白珑键面](皮肤说明.md)：平时的候选栏只显示单词，空格与回车贴纸保留功能符号。Android 的 16 项 Robolectric 模拟测试、Java 核心测试及 librime + Lua 引擎回归通过；未在实体手机或 Windows 前端安装验证。
 
 按音标找英文拼写，再选一个词上屏。支持 Android 系统键盘和 Windows 小狼毫方案，两端使用同一套离线美式英语词典。快速上手请看 [0.2 键位与试打指南](desktop/Bailong-IPA-Guide.pdf)。
 
